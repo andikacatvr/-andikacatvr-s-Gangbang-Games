@@ -1,0 +1,14 @@
+{
+  "name": "girlsta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node 02_pipelines/game_prototype/dev.mjs",
+    "build": "node 02_pipelines/game_prototype/pack.mjs 10_Game_Prototype/GIRLSTA.html"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}
