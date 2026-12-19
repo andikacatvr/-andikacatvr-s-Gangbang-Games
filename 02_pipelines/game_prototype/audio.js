@@ -32,6 +32,7 @@ export function sfx(n) {
   if (n === 'alarm') for (let i = 0; i < 8; i++) tone(t + i * .25, .24, 'square', i % 2 ? 620 : 880, i % 2 ? 600 : 860, .05);
   if (n === 'thunder') { noise(t, 3.2, 'lowpass', 520, 45, 1.0); noise(t, .5, 'lowpass', 2600, 260, .55); tone(t, 2.2, 'sine', 55, 30, .5); }
   if (n === 'wood') { noise(t, .09, 'bandpass', 950 * r, 420, .6, 1.4); tone(t, .16, 'sine', 170 * r, 80, .55); noise(t, .2, 'lowpass', 1300, 150, .55); }
+  if (n === 'glass') { noise(t, .05, 'highpass', 5200, 3000, .7); for (const f of [2100, 2900, 3700, 4600]) tone(t + Math.random() * .08, .25, 'sine', f * r, f * .9, .06); noise(t + .03, .3, 'bandpass', 6000, 2500, .25, 3); }
   if (n === 'ui') tone(t, .07, 'square', 520, 760, .06);
   if (n === 'cheer') { crowd.g.cancelScheduledValues(t); crowd.g.setValueAtTime(Math.max(crowd.g.value, .02), t); crowd.g.linearRampToValueAtTime(.17, t + .18); crowd.g.exponentialRampToValueAtTime(.012, t + 2.4); }
 }

@@ -26,7 +26,13 @@ ST = dict(
     # Tifa: light on the toes, side-on like a kicker, hands high and loose
     Tifa=P(D0, hip=(0, .885, -.02), hr=(-36, 4, 0), sp=(6, 5, 0), hd=(0, -3, 0), lh=(.12, .03, .25), rh=(-.06, .09, .19), le=(.8, -1, -.2), re=(-.8, -1, -.2), lg=.7, rg=.7, lf=(.07, 0, .17), rf=(-.10, 0, -.19), rfr=(-52, 14)),
     # Nina: capoeira ginga, low and wide, hands loose and moving
-    Nina=P(D0, hip=(0, .835, -.02), hr=(-24, 6, 0), sp=(8, 8, 0), hd=(0, -4, 0), lh=(.15, .05, .25), rh=(-.10, .0, .19), le=(.8, -1, -.2), re=(-.8, -1, -.2), lg=.4, rg=.4, lf=(.13, 0, .17), rf=(-.15, 0, -.21), rfr=(-46, 12)))
+    Nina=P(D0, hip=(0, .835, -.02), hr=(-24, 6, 0), sp=(8, 8, 0), hd=(0, -4, 0), lh=(.15, .05, .25), rh=(-.10, .0, .19), le=(.8, -1, -.2), re=(-.8, -1, -.2), lg=.4, rg=.4, lf=(.13, 0, .17), rf=(-.15, 0, -.21), rfr=(-46, 12)),
+    # Cindy: krav maga, upright and compact, both hands up at the chin
+    Cindy=P(D0, hip=(0, .87, -.02), hr=(-28, 6, 0), sp=(4, 7, 0), hd=(0, -2, 0), lh=(.10, .08, .25), rh=(-.08, .10, .20), le=(.8, -1, -.2), re=(-.8, -1, -.2), lg=.85, rg=.85, lf=(.09, 0, .17), rf=(-.11, 0, -.20), rfr=(-42, 12)),
+    # Roxxane: muay thai, tall and square, weight on the back leg, long high guard
+    Roxxane=P(D0, hip=(0, .885, -.02), hr=(-24, 4, 0), sp=(2, 4, 0), hd=(0, -4, 0), lh=(.11, .10, .27), rh=(-.08, .12, .20), le=(.8, -1, -.2), re=(-.8, -1, -.2), lg=.75, rg=.75, lf=(.10, 0, .16), rf=(-.12, 0, -.19), rfr=(-40, 12)),
+    # Louisa: wing chun, upright on the centre line, lead hand forward and open, rear hand guarding the chin
+    Louisa=P(D0, hip=(0, .88, -.02), hr=(-14, 4, 0), sp=(2, 5, 0), hd=(0, -2, 0), lh=(.04, .06, .32), rh=(-.03, .10, .22), le=(.5, -1, -.2), re=(-.5, -1, -.2), lg=.3, rg=.6, lf=(.09, 0, .15), rf=(-.10, 0, -.17), rfr=(-30, 10)))
 STAND = P(D0, hip=(0, .945, -.01), lh=(.225, -.37, .045), rh=(-.225, -.37, .045), le=(.4, -.1, -1), re=(-.4, -.1, -1), lt=0., rt=0., lg=.35, rg=.35, lf=(.10, 0, .03), rf=(-.10, 0, -.03), lfr=(6, 0), rfr=(-10, 0))
 LIE = P(D0, hip=(0, .125, 0), hr=(0, -88, 0), sp=(0, -2, 0), hd=(12, 4, 0), lk=0., lh=(.33, -.10, -.03), rh=(-.36, .06, -.03), le=(1, -.6, .2), re=(-1, -.6, .2), lt=0., rt=0., lg=.4, rg=.3, lf=(.13, -.03, .80), rf=(-.10, .0, .74), lfr=(14, -68), rfr=(-18, -62), rk_=(-.15, 0, 0))
 
@@ -35,7 +41,7 @@ def puff(st):
     return P(st, rh=(-.0569, .0335, .0438), re=(-.852, -.189, .662), rt=112.6, rw=65.5, rg=.2)
 def loco(st, who):
     C = {}
-    n, dt, dy, sw = dict(Ruth=(4, .24, .022, .030), Brittany=(4, .30, .018, .015), Sherlyn=(2, .60, .016, .040), Kristin=(2, .52, .018, .028), Jini=(2, .60, .012, .020), Tifa=(4, .28, .018, .018), Nina=(2, .46, .020, .050))[who]; k = []
+    n, dt, dy, sw = dict(Ruth=(4, .24, .022, .030), Brittany=(4, .30, .018, .015), Sherlyn=(2, .60, .016, .040), Kristin=(2, .52, .018, .028), Jini=(2, .60, .012, .020), Tifa=(4, .28, .018, .018), Nina=(2, .46, .020, .050), Cindy=(2, .50, .018, .024), Roxxane=(2, .48, .016, .022), Louisa=(2, .50, .016, .022))[who]; k = []
     for i in range(n):
         s = 1 if i % 2 else -1; k += [(i * 2 * dt, add(st, hip=(s * sw, 0, s * .006), sp=(s * 2, 0, s * 1.5), lh=(0, .004, 0))), ((i * 2 + 1) * dt, add(st, hip=(0, -dy, .004), sp=(0, 2, 0), lh=(.004, -.014, .010), rh=(-.004, -.010, -.006)))]
     C['idle'] = dict(keys=k + [(n * 2 * dt, k[0][1])], loop=True)
@@ -142,6 +148,22 @@ def common(st, who):
     C['heldHit'] = dict(keys=[(0, h0), (.06, P(h0, hip=(0, .80, -.12), hr=(0, 30, 0), sp=(0, 34, 0), hd=(0, 34, 0))), (.34, h0)], cancel=.3)
     C['shove'] = dict(keys=[(0, g0), (.16, P(g0, hip=(0, .80, -.04), hr=(46, 4, 0), sp=(10, 6, 0))), (.34, P(g0, hip=(0, .84, .16), hr=(-30, 18, 0), sp=(-14, 12, 0), lh=(.12, .0, .37), rh=(-.10, .0, .37), lg=0., rg=0., lf=(.13, 0, .30), rfr=(-10, 44))), (.70, st)], hits=[hit(.28, 3, 2, 'shoved', 'grab', 0)], cancel=.5)
     cl = P(LIE, hip=(0, -.55, -.28), hr=(0, 10, 0), sp=(0, 10, 0), hd=(0, 0, 0), lk=.6, lh=W(.18, .06, .12), rh=W(-.18, .06, .12), lf=(.08, -1.1, -.26), rf=(-.08, -1.0, -.22), lfr=(0, 30), rfr=(0, 30), lg=.2, rg=.2); C['climb'] = dict(keys=[(0, cl), (.40, P(cl, hip=(0, .30, -.12), hr=(0, 40, 0), sp=(0, 20, 0), lf=(.12, -.30, -.16), rf=(-.12, .02, .10), rfr=(0, 10))), (.70, P(cr, lh=(.16, -.16, .22), rh=(-.16, -.16, .2))), (1.0, st)], cancel=.95)
+    # ---- street weapons (bat, crowbar, pipe, sign, bottle) ride in the right fist; while armed the game plays these instead of light / heavy
+    w1 = P(st, hip=(-.03, .85, -.03), hr=(-44, 4, 0), sp=(-36, 2, 0), rh=(-.42, .26, -.02), re=(-1, .4, -.5), rt=60., rg=1., lh=(.14, .04, .20), rfr=(-46, 10))      # forehand: cocked behind the right shoulder
+    c1 = P(st, hip=(.03, .845, .12), hr=(42, 8, 0), sp=(34, 4, 0), rh=W(.06, 1.30, .58), re=(-1, .1, -.3), rt=30., rg=1., lh=(.10, .06, .12), lf=(.12, 0, .24), rfr=(12, 44))
+    f1 = P(st, hip=(.04, .83, .12), hr=(64, 10, 0), sp=(46, 6, 0), rh=(.26, .02, .12), re=(-1, -.3, -.2), rt=10., rg=1., lf=(.12, 0, .24), rfr=(22, 46))
+    C['wpn1'] = dict(keys=[(0, st), (.14, w1), (.24, c1), (.32, f1), (.62, st)], hits=[hit(.23, 6, 1.15, 'head', 'punch', .2, want=1.0)], cancel=.40, root=[Z, (.24, 0, .12, 0)])
+    w2 = P(st, hip=(.03, .85, -.02), hr=(40, 4, 0), sp=(34, 2, 0), rh=(.22, .24, .04), re=(-.3, .6, -.9), rt=-40., rg=1., lh=(.16, 0, .16), rfr=(10, 40))           # backhand: back across from the left shoulder
+    c2 = P(st, hip=(-.02, .845, .10), hr=(-30, 6, 0), sp=(-26, 4, 0), rh=W(-.08, 1.28, .58), re=(-1, .3, .3), rt=-60., rg=1., lh=(.12, .06, .16), lf=(.12, 0, .22), rfr=(-40, 20))
+    f2 = P(st, hip=(-.03, .84, .08), hr=(-50, 6, 0), sp=(-38, 4, 0), rh=(-.40, .08, .10), re=(-1, 0, .2), rt=-60., rg=1., lf=(.12, 0, .22), rfr=(-46, 20))
+    C['wpn2'] = dict(keys=[(0, st), (.10, w2), (.22, c2), (.30, f2), (.60, st)], hits=[hit(.21, 6, 1.15, 'headL', 'punch', .2, want=1.0)], cancel=.40, root=[Z, (.22, 0, .10, 0)])
+    o0, o1, o2 = S['over']                                                       # one-hand chop down to finish the string
+    C['wpn3'] = dict(keys=[(0, st), (.20, P(o0, rh=(-.16, .42, -.12), rg=1.)), (.32, P(o1, rh=W(.04, 1.25, .62), rg=1.)), (.42, P(o2, rh=(.10, -.24, .30), rg=1.)), (.80, st)], hits=[hit(.31, 9, 1.2, 'stagger', 'heavy', .4, want=1.0)], cancel=.62, root=[Z, (.32, 0, .22, 0)])
+    x0, x1, x2 = S['axeh']                                                       # both hands over the head, then down through the target
+    C['wpnH'] = dict(keys=[(0, st), (.30, P(x0, rg=1., lg=1.)), (.38, add(x0, hip=(0, .01, -.02))), (.50, P(x1, rh=W(-.02, 1.20, .62), lh=W(.06, 1.18, .56), rg=1.)), (.60, P(x2, rg=1.)), (1.0, st)], hits=[hit(.49, 14, 1.25, 'knockdown', 'heavy', .5, want=1.05)], cancel=.86, root=[Z, (.38, 0, 0, 0), (.50, 0, .38, 0)])
+    C['wThrow'] = dict(keys=[(0, st), (.18, P(o0, rh=(-.20, .40, -.20), rg=1.)), (.30, P(o1, rh=W(0, 1.5, .6), rg=0.)), (.40, o2), (.70, st)], hits=[hit(.29, 0, .01, 'release', 'throw', 0)], cancel=.5, root=[Z, (.3, 0, .15, 0)])
+    pk = P(st, hip=(0, .52, -.02), hr=(-10, 40, 0), sp=(0, 34, 0), hd=(0, 20, 0), rh=W(-.12, .10, .40), re=(-1, 0, -.4), rg=0., lh=(.16, -.10, .24), lf=(.13, 0, .26), rf=(-.13, 0, -.20), rfr=(-20, 30))   # squat, right hand to the floor
+    C['pickup'] = dict(keys=[(0, st), (.22, pk), (.30, P(pk, rg=1.)), (.62, st)], hits=[hit(.27, 0, .01, 'pickup', 'grab', 0)], cancel=.5)
     return C
 
 # ------------------------------------------------------------------ what makes every fighter different
@@ -218,6 +240,42 @@ def uniq(who, st):
                  # Meia Lua: sweep low, then rise into a full spinning kick (the root turns, the spin stays clean)
                  skill=dict(keys=[(0, st), (.16, cr), (.28, swA), (.42, swB), (.62, P(S['round'][0], hip=(.04, .86, 0))), (.80, S['round'][0]), (.94, S['round'][1]), (1.04, S['round'][2]), (1.45, st)], hits=[hit(.40, 7, 1.15, 'low', 'kick', .1), hit(.92, 14, 1.3, 'spinout', 'kick', .6)], root=[Z, (.16, 0, .05, 0), (.42, 0, .25, 0), (.62, 0, .40, 0), (.80, 0, .55, 200), (.94, 0, .75, 360), (1.1, 0, .8, 360)], cancel=1.3))
         win = P(STAND, hip=(.04, .93, 0), lh=(.18, .30, .12), rh=(-.12, -.28, .08), le=(1, -.3, 0), re=(-1, -.2, -.6), hd=(0, -8, 0), lg=.5, rg=.5); intro = P(st, hip=(.05, .82, -.02), hr=(-10, 12, 0), lh=(.20, .10, .22), rh=(-.16, -.02, .16))
+    if who == 'Cindy':
+        kw = P(st, hip=(.03, .87, .0), hr=(-10, 0, 0), sp=(-6, -6, 0), lh=(.12, .16, .30), rh=(-.12, .16, .30), le=(1, -.4, 0), re=(-1, -.4, 0), lg=.6, rg=.6, rf=(-.08, .10, -.10))
+        ks = P(st, hip=(.04, .89, .14), hr=(12, -6, 0), sp=(0, 12, 0), hd=(0, 8, 0), lh=(.12, .06, .34), rh=(-.12, .06, .34), le=(1, -.4, 0), re=(-1, -.4, 0), lg=.6, rg=.6, rf=(-.03, .62, .36), rfr=(0, 45), rk_=(0, .6, 1), lf=(.09, 0, .10), lfr=(16, 6))
+        S.update(knee=(kw, ks, None))
+        C.update(light1=light('jab', .13, .09, hit(.12, 4, 1.02), .22), light2=light('palm', .16, .10, hit(.15, 5, 1.05, 'headL', 'punch', .2), .27), light3=light('elbow', .19, .12, hit(.18, 7, .98, 'head', 'heavy', .2), .34), light4=light('front', .28, .17, hit(.27, 11, 1.22, 'knockdown', 'kick', .45), .62, .14, .36),
+                 # Spinning Elbow: turns her back for a beat, the elbow comes round with the whole body (the root spins)
+                 heavy=dict(keys=[(0, st), (.16, S['elbow'][0]), (.30, P(S['elbow'][0], hip=(.02, .84, .06), hr=(-70, 4, 0))), (.44, S['elbow'][1]), (.54, add(S['elbow'][1], hip=(0, 0, .01))), (.90, st)], hits=[hit(.42, 15, 1.12, 'spinout', 'heavy', .45)], root=[Z, (.16, 0, 0, 0), (.30, 0, .15, 180), (.44, 0, .40, 360)], cancel=.80),
+                 runAtk=dict(keys=[(0, st), (.14, P(st, hip=(0, .98, .0), lf=(.08, .25, .05), rf=(-.10, .10, -.28))), (.30, P(st, hip=(0, 1.08, .10), hr=(0, -8, 0), sp=(0, -6, 0), rf=(-.06, .78, .24), rfr=(0, 40), rk_=(0, .6, 1), lf=(.08, .30, -.10), lh=(.16, .10, .20))), (.48, P(st, hip=(0, .86, .08))), (.85, st)], hits=[hit(.29, 13, 1.22, 'launch', 'heavy', .35)], root=[Z, (.32, 0, 1.15, 0), (.5, 0, 1.3, 0)], cancel=.74),
+                 # Red Line: palm to the nose, elbow, knee to the body, then the boot drives her through
+                 skill=dict(keys=[(0, st), (.12, S['palm'][0]), (.24, S['palm'][1]), (.36, S['elbow'][0]), (.48, S['elbow'][1]), (.60, kw), (.72, ks), (.86, S['front'][0]), (1.00, S['front'][1]), (1.10, S['front'][2]), (1.42, st)], hits=[hit(.23, 5, 1.1, 'headL', 'punch', .1), hit(.47, 6, 1.1, 'head', 'heavy', .1), hit(.71, 6, 1.05, 'body', 'kick', .1), hit(.99, 12, 1.25, 'knockdown', 'kick', .5)], root=[Z, (.12, 0, 0, 0), (.24, 0, .55, 0), (.48, 0, .75, 0), (.72, 0, .95, 0), (1.00, 0, 1.2, 0)], cancel=1.25))
+        win = P(STAND, hip=(.04, .945, 0), lh=(.14, -.10, .00), le=(1, .3, -.6), lg=.5, rh=(-.16, .28, .16), re=(-1, -.6, .2), rt=-60., rg=1., hd=(-6, -6, 4)); intro = P(STAND, lh=(.07, .0, .15), rh=(-.07, .0, .15), le=(1, -.7, 0), re=(-1, -.7, 0), lg=.9, rg=.9, hd=(0, 6, 0))      # intro: both hands on the jacket collar
+    if who == 'Roxxane':
+        kw = P(st, hip=(.03, .87, .0), hr=(-10, 0, 0), sp=(-6, -6, 0), lh=(.12, .20, .32), rh=(-.12, .20, .32), le=(1, -.3, 0), re=(-1, -.3, 0), lg=.6, rg=.6, rf=(-.08, .10, -.10))       # clinch: hands behind the neck
+        ks = P(st, hip=(.04, .89, .14), hr=(12, -6, 0), sp=(0, 12, 0), hd=(0, 8, 0), lh=(.12, .12, .36), rh=(-.12, .12, .36), le=(1, -.3, 0), re=(-1, -.3, 0), lg=.6, rg=.6, rf=(-.03, .62, .36), rfr=(0, 45), rk_=(0, .6, 1), lf=(.09, 0, .10), lfr=(16, 6))
+        S.update(knee=(kw, ks, None))
+        C.update(light1=light('jab', .13, .09, hit(.12, 4, 1.02), .22), light2=light('cross', .16, .10, hit(.15, 5, 1.05), .27), light3=light('elbow', .19, .12, hit(.18, 7, .98, 'head', 'heavy', .2), .34), light4=light('round', .30, .18, hit(.29, 11, 1.28, 'knockdown', 'kick', .45), .64, .14, .36),
+                 # Khao Loi: a step, a hop, the knee flies up into the chin
+                 heavy=dict(keys=[(0, st), (.16, add(st, hip=(0, -.08, 0), hr=(0, 6, 0))), (.32, P(ks, hip=(.04, 1.00, .16), lf=(.08, .18, .0), lfr=(16, 6))), (.44, P(ks, hip=(.04, 1.04, .20), lf=(.08, .24, .02), lfr=(16, 6))), (.58, P(st, hip=(0, .84, .10))), (.92, st)], hits=[hit(.43, 15, 1.15, 'launch', 'heavy', .4)], root=[Z, (.16, 0, 0, 0), (.44, 0, .55, 0)], cancel=.80),
+                 runAtk=dict(keys=[(0, st), (.14, P(st, hip=(0, .98, .0), lf=(.08, .25, .05), rf=(-.10, .10, -.28))), (.30, P(st, hip=(0, 1.08, .10), hr=(0, -8, 0), sp=(0, -6, 0), rf=(-.06, .78, .24), rfr=(0, 40), rk_=(0, .6, 1), lf=(.08, .30, -.10), lh=(.16, .10, .20))), (.48, P(st, hip=(0, .86, .08))), (.85, st)], hits=[hit(.29, 13, 1.22, 'launch', 'heavy', .35)], root=[Z, (.32, 0, 1.15, 0), (.5, 0, 1.3, 0)], cancel=.74),
+                 # Eight Limbs: jab, cross, elbow, clinch knee, then the shin round kick
+                 skill=dict(keys=[(0, st), (.12, S['jab'][0]), (.22, S['jab'][1]), (.32, S['cross'][0]), (.42, S['cross'][1]), (.54, S['elbow'][0]), (.66, S['elbow'][1]), (.78, kw), (.90, ks), (1.04, S['round'][0]), (1.18, S['round'][1]), (1.28, S['round'][2]), (1.62, st)],
+                            hits=[hit(.21, 4, 1.05, 'head', 'punch', .1), hit(.41, 5, 1.08, 'headL', 'punch', .1), hit(.65, 6, 1.0, 'head', 'heavy', .1), hit(.89, 6, 1.05, 'body', 'kick', .1), hit(1.17, 12, 1.3, 'knockdown', 'kick', .5)], root=[Z, (.12, 0, 0, 0), (.22, 0, .4, 0), (.42, 0, .6, 0), (.66, 0, .8, 0), (.90, 0, .95, 0), (1.18, 0, 1.1, 0)], cancel=1.45))
+        win = P(STAND, hip=(.04, .945, 0), lh=(.18, .34, .10), rh=(-.16, -.30, .06), le=(1, -.2, .2), re=(-1, -.2, -.6), lg=.9, rg=.4, hd=(0, -8, 0)); intro = P(STAND, lh=(.03, .10, .20), rh=(-.03, .10, .20), lg=0., rg=0., le=(1, -.7, 0), re=(-1, -.7, 0), hd=(0, 14, 0), sp=(0, 6, 0))      # intro: the wai, palms together, a small bow
+    if who == 'Louisa':
+        dp0 = add(st, hip=(0, -.03, -.04), hr=(4, 0, 0), lh=(.02, -.05, -.10), rh=(.02, -.05, -.06))
+        dp1 = P(st, hip=(0, .84, .13), hr=(-4, 4, 0), sp=(-4, 12, 0), lh=W(.09, 1.27, .62), rh=W(-.07, 1.24, .62), le=(1, -.6, 0), re=(-1, -.6, 0), lt=80., rt=80., lg=0., rg=0., lf=(.10, 0, .30), rfr=(-20, 30))
+        S.update(dpalm=(dp0, dp1, None))
+        C.update(light1=light('jab', .12, .08, hit(.11, 4, 1.02), .20), light2=light('cross', .14, .09, hit(.13, 5, 1.05), .24), light3=light('palm', .17, .11, hit(.16, 6, 1.05, 'headL', 'punch', .2), .30), light4=light('side', .32, .19, hit(.31, 11, 1.28, 'knockdown', 'kick', .45), .64, .14, .36),
+                 # Iron Palms: sinks, then both palms drive into the chest
+                 heavy=dict(keys=[(0, st), (.18, dp0), (.36, dp1), (.46, add(dp1, hip=(0, 0, .01))), (.85, st)], hits=[hit(.35, 15, 1.12, 'launch', 'heavy', .5)], root=[Z, (.18, 0, 0, 0), (.36, 0, .45, 0)], cancel=.78),
+                 runAtk=dict(keys=[(0, st), (.16, P(S['side'][0], hip=(0, 1.10, .0), lf=(.06, .36, -.10))), (.34, P(S['side'][1], hip=(0, 1.16, .08), rf=(0, 1.16, .84), lf=(.04, .62, .0), lfr=(90, 40), lk_=(.2, .5, .6))), (.56, P(S['side'][2], hip=(0, .84, .04))), (.90, st)], hits=[hit(.32, 14, 1.35, 'launch', 'kick', .4)], root=[Z, (.42, 0, 1.4, 0), (.6, 0, 1.6, 0)], cancel=.80),
+                 # Thorn Chain: chain punches straight down the centre line, then the double palm
+                 skill=dict(keys=[(0, st), (.10, S['jab'][0]), (.18, S['jab'][1]), (.26, S['cross'][1]), (.34, S['jab'][1]), (.42, S['cross'][1]), (.56, dp0), (.70, dp1), (.80, add(dp1, hip=(0, 0, .01))), (1.15, st)],
+                            hits=[hit(.17, 3, 1.05), hit(.25, 3, 1.05, 'headL'), hit(.33, 3, 1.05), hit(.41, 4, 1.08, 'headL'), hit(.69, 11, 1.2, 'knockdown', 'heavy', .5)], root=[Z, (.10, 0, 0, 0), (.42, 0, .7, 0), (.70, 0, 1.0, 0)], cancel=1.0))
+        win = P(STAND, hip=(.04, .945, 0), lh=(.18, -.12, .02), le=(1, -.2, -.4), lg=.6, rh=(-.14, .34, .12), re=(-1, -.4, .2), rg=0., hd=(-4, -4, 8))       # hand on the hip, a little wave, head tilted like her photo
+        intro = P(STAND, lh=(.02, -.06, .22), rh=(-.02, -.06, .21), le=(1, -.7, 0), re=(-1, -.7, 0), lg=0., rg=1., hd=(0, 10, 0), sp=(0, 4, 0))            # intro: the wing chun salute, palm over fist, a small bow
     C['win'] = C.get('win') or dict(keys=[(0, st), (.35, STAND), (.75, win), (1.2, add(win, hip=(0, -.012, 0), sp=(0, 2, 0))), (1.65, add(win, hip=(.01, 0, 0))), (2.1, add(win, hip=(0, -.012, 0), sp=(0, 2, 0))), (2.6, win)], hold=True)
     C['intro'] = C.get('intro') or dict(keys=[(0, STAND), (.45, STAND), (.85, intro), (1.15, add(intro, lh=(.0, .02, .02), rh=(.0, -.02, -.02))), (1.35, intro), (1.9, st)])
     C['cheer'] = dict(keys=[(0, P(win, hip=(0, .92, 0))), (.18, P(win, hip=(0, .965, 0), lfr=(6, 16), rfr=(-10, 16))), (.36, P(win, hip=(0, .92, 0))), (.58, P(win, hip=(.02, .95, 0), sp=(6, 0, 0))), (.8, P(win, hip=(0, .92, 0)))], loop=True)
@@ -275,11 +333,29 @@ def pair_attacks(who, st):
         C['throw'] = dict(keys=[(0, g0), (.20, P(g0, rf=(-.13, .03, -.26), hip=(0, .84, .04))), (.38, sw), (.56, g0), (.74, S['round'][0]), (.92, S['round'][1]), (1.04, S['round'][2]), (1.45, st)], hits=[far(.37, 7, 'kick'), far(.90, 12, 'kick', end=True)])
         C['ulti'] = dict(keys=[(0, st), (.22, S['palm'][0]), (.32, S['palm'][1]), (.46, S['low'][0]), (.60, S['low'][1]), (.70, S['low'][2]), (.88, S['round'][0]), (1.04, S['round'][1]), (1.14, S['round'][2]), (1.32, cr), (1.46, swA), (1.60, swB), (1.85, st), (2.20, S['side'][0]), (2.62, S['side'][1]), (2.76, S['side'][2]), (3.2, st)],
                          hits=[far(.31, 4), far(.59, 5, 'kick'), far(1.03, 6, 'kick'), far(1.59, 7, 'kick'), far(2.60, 19, 'ulti', end=True)], slow=(2.4, 2.75))
+    if who == 'Cindy':
+        S2 = uniq('Cindy', st); kw, ks = [k for _, k in S2['skill']['keys'][5:7]]; knee = P(g0, hip=(.04, .90, .10), hr=(12, -6, 0), sp=(0, 10, 0), rf=(-.03, .50, .26), rfr=(0, 45), rk_=(0, .6, 1), lf=(.09, 0, .10), lfr=(16, 6))
+        C['throw'] = dict(keys=[(0, g0), (.18, P(g0, rf=(-.13, .03, -.26), hip=(0, .84, .04))), (.34, knee), (.50, g0), (.68, S['elbow'][0]), (.84, S['elbow'][1]), (.98, S['front'][0]), (1.14, S['front'][1]), (1.24, S['front'][2]), (1.6, st)], hits=[far(.33, 6, 'kick'), far(.83, 6, 'heavy'), far(1.12, 12, 'kick', end=True)])
+        C['ulti'] = dict(keys=[(0, st), (.22, S['jab'][0]), (.32, S['jab'][1]), (.44, S['palm'][0]), (.56, S['palm'][1]), (.70, S['elbow'][0]), (.84, S['elbow'][1]), (1.00, kw), (1.14, ks), (1.28, kw), (1.42, ks), (1.60, S['upper'][0]), (1.74, S['upper'][1]), (1.84, S['upper'][2]), (2.10, st), (2.40, S['front'][0]), (2.70, S['front'][1]), (2.82, S['front'][2]), (3.3, st)],
+                         hits=[far(.31, 4), far(.55, 4), far(.83, 5, 'heavy'), far(1.13, 5, 'kick'), far(1.41, 6, 'kick'), far(1.73, 7, 'heavy'), far(2.68, 19, 'ulti', end=True)], slow=(2.45, 2.8))
+    if who == 'Roxxane':
+        S2 = uniq('Roxxane', st); kw, ks = [k for _, k in S2['skill']['keys'][7:9]]; knee = P(g0, hip=(.04, .90, .10), hr=(12, -6, 0), sp=(0, 10, 0), rf=(-.03, .50, .26), rfr=(0, 45), rk_=(0, .6, 1), lf=(.09, 0, .10), lfr=(16, 6))
+        C['throw'] = dict(keys=[(0, g0), (.18, P(g0, rf=(-.13, .03, -.26), hip=(0, .84, .04))), (.34, knee), (.50, g0), (.64, knee), (.80, g0), (.96, S['elbow'][0]), (1.10, S['elbow'][1]), (1.5, st)], hits=[far(.33, 6, 'kick'), far(.63, 6, 'kick'), far(1.09, 12, 'heavy', end=True)])
+        C['ulti'] = dict(keys=[(0, st), (.22, S['jab'][0]), (.32, S['jab'][1]), (.42, S['cross'][0]), (.54, S['cross'][1]), (.70, S['elbow'][0]), (.84, S['elbow'][1]), (1.00, kw), (1.14, ks), (1.28, kw), (1.42, ks), (1.60, S['upper'][0]), (1.74, S['upper'][1]), (1.84, S['upper'][2]), (2.10, st), (2.40, S['round'][0]), (2.70, S['round'][1]), (2.82, S['round'][2]), (3.3, st)],
+                         hits=[far(.31, 4), far(.53, 4), far(.83, 5, 'heavy'), far(1.13, 5, 'kick'), far(1.41, 6, 'kick'), far(1.73, 7, 'heavy'), far(2.68, 19, 'ulti', end=True)], slow=(2.45, 2.8))
+    if who == 'Louisa':
+        S2 = uniq('Louisa', st); dp0, dp1 = [k for _, k in S2['heavy']['keys'][1:3]]
+        C['throw'] = dict(keys=[(0, g0), (.18, S['palm'][0]), (.30, S['palm'][1]), (.46, S['elbow'][0]), (.60, S['elbow'][1]), (.78, S['side'][0]), (.96, S['side'][1]), (1.08, S['side'][2]), (1.5, st)], hits=[far(.29, 6), far(.59, 6, 'heavy'), far(.95, 12, 'kick', end=True)])
+        C['ulti'] = dict(keys=[(0, st), (.22, S['jab'][0])] + [(.32 + i * .10, S['cross'][1] if i % 2 else S['jab'][1]) for i in range(10)] + [(1.36, st), (1.60, S['side'][0]), (1.78, S['side'][1]), (1.90, S['side'][2]), (2.10, st), (2.40, dp0), (2.70, dp1), (2.84, add(dp1, hip=(0, 0, .01))), (3.3, st)],
+                         hits=[far(.42, 3), far(.62, 3), far(.82, 3), far(1.02, 4), far(1.22, 4), far(1.77, 7, 'kick'), far(2.68, 19, 'ulti', end=True)], slow=(2.45, 2.8))
     return C
 def pair_victims(st):
     """how any fighter receives each of the four throws / ultimates"""
     C = {}; _, held = grips(st)
     def mk(n, *a, **k): ks, r = vic(st, *a, **k); C[n] = dict(keys=ks, root=r, hold=True)
+    mk('v_throw_Louisa', [(.29, 'headL', 1.0), (.59, 'head', 1.1)], .95, 1.3, 0, .15, .55, base=held); mk('v_ulti_Louisa', [(.42, 'head', .8), (.62, 'headL', .8), (.82, 'head', .9), (1.02, 'headL', .9), (1.22, 'body', 1), (1.77, 'body', 1.1)], 2.68, 2.6, 0, .45, .9)
+    mk('v_throw_Roxxane', [(.33, 'body', 1.0), (.63, 'body', 1.1)], 1.09, 1.3, 0, .15, .55, base=held); mk('v_ulti_Roxxane', [(.31, 'head', .8), (.53, 'headL', .9), (.83, 'head', 1), (1.13, 'body', 1), (1.41, 'body', 1.1), (1.73, 'up', 1.2)], 2.68, 2.6, 0, .45, .9)
+    mk('v_throw_Cindy', [(.33, 'body', 1.0), (.83, 'head', 1.0)], 1.12, 1.3, 0, .15, .55, base=held); mk('v_ulti_Cindy', [(.31, 'head', .8), (.55, 'headL', .9), (.83, 'head', 1), (1.13, 'body', 1), (1.41, 'body', 1.1), (1.73, 'up', 1.2)], 2.68, 2.6, 0, .45, .9)
     mk('v_throw_Nina', [(.37, 'low', 1.0), (.90, 'head', 1.2)], 1.00, 1.3, 0, .15, .55, base=held); mk('v_ulti_Nina', [(.31, 'head', .8), (.59, 'low', 1), (1.03, 'headL', 1.1), (1.59, 'low', 1.1)], 2.60, 2.6, 0, .45, .9)
     mk('v_throw_Tifa', [(.33, 'body', 1.0), (.63, 'body', 1.1)], 1.12, 1.3, 0, .15, .55, base=held); mk('v_ulti_Tifa', [(.31, 'head', .8), (.53, 'headL', .9), (.83, 'low', 1), (1.23, 'body', 1), (1.51, 'body', 1.1), (1.83, 'head', 1.2)], 2.68, 2.6, 0, .45, .9)
     mk('v_throw_Jini', [(.49, 'head', .8), (.85, 'body', 1.1)], 1.20, 1.4, 0, .15, .55, base=held); mk('v_ulti_Jini', [(1.20, 'head', .9), (1.46, 'head', 1), (1.63, 'headL', 1.1), (1.86, 'low', 1.1), (2.12, 'body', 1.2)], 3.00, 2.6, 0, .45, .9)
@@ -292,6 +368,10 @@ def pair_victims(st):
     return C
 def clips(who):
     st = ST[who]; C = common(st, who); C.update(uniq(who, st)); C.update(pair_attacks(who, st)); C.update(pair_victims(st))
+    # interrogation room: both fists hold the name board in front of the chest, a slow breath
+    mug = P(STAND, lh=(.17, -.07, .26), rh=(-.17, -.07, .26), le=(1, -.8, -.1), re=(-1, -.8, -.1), lt=10., rt=10., lg=.9, rg=.9, hd=(0, -3, 0))
+    C['mugshot'] = dict(keys=[(0, mug), (1.6, add(mug, hip=(0, -.005, 0), sp=(0, 1.5, 0), lh=(0, .006, 0), rh=(0, .006, 0))), (3.2, mug)], loop=True)
     if who == 'Jini':                                                            # the cigarette sits between the fingers: never close that fist
-        for c in C.values(): c['keys'] = [(t, P(p, rg=min(p['rg'], .3))) for t, p in c['keys']]
+        for n, c in C.items():
+            if n[:3] not in ('wpn', 'wTh', 'pic'): c['keys'] = [(t, P(p, rg=min(p['rg'], .3))) for t, p in c['keys']]   # a weapon needs the fist
     return C

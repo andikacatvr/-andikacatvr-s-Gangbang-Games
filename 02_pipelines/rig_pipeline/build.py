@@ -1,7 +1,7 @@
 """Rig + bake every clip. usage: build.py outdir  -> <Name>/<NAME>_RIGGED_V1.glb / _HD + moves.json"""
-import sys, json, struct, os, numpy as np, glb, rig, moves
+import sys, json, struct, os, numpy as np, glb, rig, moves, fix_shading
 R = '../../'; OUT = sys.argv[1]; FPS = 30; os.makedirs(OUT, exist_ok=True)
-CAST = dict(Kristin='03_Version_Kristin/v14/KRISTIN_PS2_V14', Sherlyn='04_Version_Sherlyn/v2/SHERLYN_PS2_V2', Brittany='05_Version_Brittany/v3/BRITTANY_PS2_V3', Ruth='06_Version_Ruth/v7/RUTH_PS2_V7', Jini='11_Version_Jini/v15/JINI_PS2_V15', Tifa='18_Version_Tifa/v1/TIFA_PS2_V1', Nina='17_Version_Nina/v5/NINA_PS2_V5')   # proportions evened out (proportion_pipeline/fix_proportions.py); Kristin/Ruth/Jini faces centred on top (rig_pipeline/fix_face.py)
+CAST = dict(Kristin='03_Version_Kristin/v14/KRISTIN_PS2_V14', Sherlyn='04_Version_Sherlyn/v2/SHERLYN_PS2_V2', Brittany='05_Version_Brittany/v3/BRITTANY_PS2_V3', Ruth='06_Version_Ruth/v7/RUTH_PS2_V7', Jini='11_Version_Jini/v15/JINI_PS2_V15', Tifa='18_Version_Tifa/v1/TIFA_PS2_V1', Nina='17_Version_Nina/v5/NINA_PS2_V5', Cindy='20_Version_Cindy/v6/CINDY_PS2_V6', Louisa='21_Version_Louisa/v1/LOUISA_PS2_V1', Roxxane='19_Version_Roxxane/v4/ROXXANE_PS2_V4')   # proportions evened out (proportion_pipeline/fix_proportions.py); Kristin/Ruth/Jini faces centred on top (rig_pipeline/fix_face.py)
 def pchip(x, Y, xi, per=False, tin=None, t0=None):
     """smooth monotone spline: eases in and out of every key and never overshoots"""
     x, Y = np.array(x, float), np.array(Y, float)
@@ -89,13 +89,14 @@ def write(ch, src, clips, out):
     js['buffers'] = [dict(byteLength=len(buf))]; h = json.dumps(js, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)
     with open(out, 'wb') as f: f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(h) + len(buf)) + struct.pack('<II', len(h), 0x4E4F534A) + h + struct.pack('<II', len(buf), 0x004E4942) + bytes(buf))
 META = {}; CHK = ('Foot_L', 'Foot_R', 'Hand_L', 'Hand_R', 'Head', 'LowerLeg_L', 'LowerLeg_R', 'LowerArm_L', 'LowerArm_R')
-VER = dict(Kristin=6, Sherlyn=3, Brittany=4, Ruth=6, Jini=3, Tifa=1, Nina=1)   # bump when a character file changes; pack.mjs reads the newest
+VER = dict(Kristin=6, Sherlyn=3, Brittany=4, Ruth=6, Jini=3, Tifa=1, Nina=1, Cindy=1, Roxxane=1, Louisa=1)   # bump when a character file changes; pack.mjs reads the newest
 for who, src in CAST.items():
     ch = rig.Char(R + src + '_HD.glb', who); D = moves.clips(who); B = {n: bake(ch, c) for n, c in D.items()}; bad = [n for n, b in B.items() if not np.isfinite(b[1]).all()]; low = {}
     for n, (ti, Q, H, ro) in B.items():                                        # anything under the floor?
         X = [rig.world(ch, q, h)[1] for q, h in zip(Q[::3], H[::3])]; m, w = min((x[b][1], b) for x in X for b in CHK)
         if m < .03 and n != 'climb': low[n] = (w, round(float(m), 3))
     d = OUT + '/' + who; os.makedirs(d, exist_ok=True); fn = f'{d}/{who.upper()}_RIGGED_V{VER.get(who, 1)}'; write(ch, R + src + '_HD.glb', B, fn + '_HD.glb'); write(rig.Char(R + src + '.glb', who), R + src + '.glb', B, fn + '.glb'); META[who] = {}
+    for x in (fn + '_HD.glb', fn + '.glb'): fix_shading.fix(x)                    # flipped strands, white hair shells
     for n, c in D.items():
         e = dict(dur=round(float(B[n][0][-1]), 4), **{k: v for k, v in c.items() if k not in ('keys', 'root')})
         if B[n][3] is not None: e['root'] = [[round(float(x), 4) for x in r] for r in B[n][3]]

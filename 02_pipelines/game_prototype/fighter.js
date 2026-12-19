@@ -7,20 +7,24 @@ export const INFO = {
   Ruth: { style: 'BOXING', skill: 'Ghost Step', ulti: '12TH ROUND', desc: 'Fastest of all. Slips the punch, then makes you pay.', hp: 104, pow: .74, spd: 1.08, color: 0xff3030, bars: [3, 2, 5] },
   Jini: { style: 'SMOKER STREET', skill: 'Ash Flick', ulti: 'LAST DRAG', desc: 'Cool as smoke. Boot kicks, cigarette burns, hot ash to the eyes.', hp: 116, pow: 1.0, spd: 1.02, color: 0x8fe3cf, bars: [3, 3, 4], cig: [-.263, .814, .056] },
   Tifa: { style: 'PUNK KICKS', skill: 'Black Boot', ulti: 'NIGHT CROW', desc: 'Goth punk in fur and boots. Knees in the clinch, a boot to the chest.', hp: 112, pow: 1.04, spd: 1.05, color: 0xff5fa8, bars: [4, 3, 4] },
-  Nina: { style: 'CAPOEIRA', skill: 'Meia Lua', ulti: 'RODA FINAL', desc: 'Never stands still. Sweeps your legs, then spins a heel through your jaw.', hp: 120, pow: 1.06, spd: 1.04, color: 0xffb347, bars: [3, 3, 4] } };
+  Nina: { style: 'CAPOEIRA', skill: 'Meia Lua', ulti: 'RODA FINAL', desc: 'Never stands still. Sweeps your legs, then spins a heel through your jaw.', hp: 120, pow: 1.06, spd: 1.04, color: 0xffb347, bars: [3, 3, 4] },
+  Cindy: { style: 'KRAV MAGA', skill: 'Red Line', ulti: 'RED ALERT', desc: 'Red leather, no wasted moves. Palm, elbow, knee, then the sneaker through your chest.', hp: 108, pow: .94, spd: 1.03, color: 0xe0405a, bars: [4, 3, 4] },
+  Roxxane: { style: 'MUAY THAI', skill: 'Eight Limbs', ulti: 'LAST ROUND', desc: 'Fists, elbows, knees and shins. She clinches you, then the round kick lands like a bat.', hp: 114, pow: 1.0, spd: 1.02, color: 0xc8823c, bars: [4, 3, 3] } ,
+  Louisa: { style: 'WING CHUN', skill: 'Thorn Chain', ulti: 'BLACK HIBISCUS', desc: 'Sweet smile, rock-chick heart. Chain punches down the centre line, then both palms put you on the floor.', hp: 106, pow: .92, spd: 1.05, color: 0xb03070, bars: [3, 3, 5] }
+};
 export const B = { x: 9.3, z0: .32, z1: 6.75, cols: [[-7, .95], [7, .95]], cr: .52, edge: .05, camX: 12.5 };   // walkable area of the current map (main.js setMap swaps it)
 const TAU = Math.PI * 2, wrap = a => ((a + Math.PI) % TAU + TAU) % TAU - Math.PI, clamp = (x, a, b) => Math.min(b, Math.max(a, x)); export { wrap, clamp };
 const DOWN = new Set(['knockdown', 'launch', 'spinout']), V = new T.Vector3(), V2 = new T.Vector3();
 export class Fighter {
-  constructor(name, gltf, clips, fx) {
-    this.name = name; this.i = INFO[name]; this.obj = gltf.scene; this.c = clips; this.a = new Animator(gltf.scene, clips); this.p = new T.Vector3(); this.yaw = 0; this.ry = 0; this.v = new T.Vector3(); this.tr = fx.trail(this.i.color); this.prev = {}; this.lim = null; this.reset(0, 2, 0); this.inp = {}; this.buf = null; this.maxhp = this.i.hp;
+  constructor(name, gltf, clips, fx, info) {
+    this.name = name; this.i = info || INFO[name]; this.obj = gltf.scene; this.c = clips; this.a = new Animator(gltf.scene, clips); this.p = new T.Vector3(); this.yaw = 0; this.ry = 0; this.v = new T.Vector3(); this.tr = fx.trail(this.i.color); this.prev = {}; this.lim = null; this.reset(0, 2, 0); this.inp = {}; this.buf = null; this.maxhp = this.i.hp;
     if (this.i.cig) {                                                            // the cigarette rides on the right index finger: the bind pose has identity bone rotations, so a plain offset is enough
       gltf.scene.updateMatrixWorld(true); this.cigB = gltf.scene.getObjectByName('Fingers1_R'); this.cigO = new T.Vector3(...this.i.cig).sub(this.cigB.getWorldPosition(new T.Vector3())); this.cigTip = new T.Vector3(); this.head = gltf.scene.getObjectByName('Head');
       this.ember = new T.Sprite(new T.SpriteMaterial({ map: fx.tex.glow, color: 0xff5a18, blending: T.AdditiveBlending, transparent: true, depthWrite: false })); fx.s.add(this.ember); this.smT = 0; this.smC = null;
     }
     this.tip = {}; for (const s of ['_L', '_R']) { this.tip['h' + s] = [gltf.scene.getObjectByName('LowerArm' + s), gltf.scene.getObjectByName('Fingers1' + s)]; this.tip['f' + s] = [gltf.scene.getObjectByName('LowerLeg' + s), gltf.scene.getObjectByName('Toes' + s)]; }
   }
-  reset(x, z, yaw) { this.p.set(x, 0, z); this.yaw = yaw; this.ry = 0; this.v.set(0, 0, 0); this.hp = this.i.hp; this.ghost = this.hp; this.guard = 1; this.st = 'free'; this.inv = 0; this.cd = 0; this.combo = 0; this.comboT = 0; this.chain = 0; this.t = 0; this.buf = null; this.ko = false; this.blockT = 9; this.holdN = 0; this.vy = 0; this.shake = 0; this.warp = 0; this.a.locomotion(.01); }
+  reset(x, z, yaw) { this.maxhp = this.i.hp; this.p.set(x, 0, z); this.yaw = yaw; this.ry = 0; this.v.set(0, 0, 0); this.hp = this.i.hp; this.ghost = this.hp; this.guard = 1; this.st = 'free'; this.inv = 0; this.cd = 0; this.combo = 0; this.comboT = 0; this.chain = 0; this.t = 0; this.buf = null; this.ko = false; this.blockT = 9; this.holdN = 0; this.vy = 0; this.shake = 0; this.warp = 0; this.a.locomotion(.01); }
   get fwd() { return V.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   get busy() { return this.st !== 'free' && this.st !== 'block'; }
   get hittable() { return !this.ko && this.inv <= 0 && !['down', 'getup', 'pair', 'track', 'climb', 'air', 'intro', 'win'].includes(this.st); }
@@ -44,8 +48,9 @@ export class Fighter {
       this.buf = null; const run = this.st === 'free' && Math.hypot(this.v.x, this.v.z) > 2.9, ch = this.st === 'atk' && this.kind === 'light' ? this.chain : 0; this.landed = false;
       if (b === 'skill' && this.cd <= 0) return this.attack('skill', o, G, 'skill');
       if (b === 'dodge') { const m = Math.hypot(inp.mx, inp.mz); let n = 'dodgeB'; if (m > .3) { const r = wrap(Math.atan2(inp.mx, inp.mz) - this.yaw); if (Math.abs(r) > .7 && Math.abs(r) < 2.4) n = r > 0 ? 'dodgeL' : 'dodgeR'; } this.go('dodge', n, { fade: .05 }); this.inv = .26; G.sound('whoosh'); return; }
-      if (b === 'grab') { this.attack('grabTry', o, G, 'grab'); return; }
+      if (b === 'grab') { const A = G.arms; if (A && this.wpn) return A.toss(this); const w = A && A.near(this); if (w && !(o.hittable && this.dist(o) < 1.25)) return A.pick(this, w); this.attack('grabTry', o, G, 'grab'); return; }   // Grab: pick up / throw a weapon, else grab
       if ((b === 'light' || b === 'heavy') && run) return this.attack('runAtk', o, G, 'heavy');
+      if (this.wpn && (b === 'light' || b === 'heavy')) { const n = b === 'heavy' ? 'wpnH' : 'wpn' + (ch % 3 + 1); this.attack(n, o, G, b); this.a.speed *= this.wpn.k.spd; if (b === 'light') this.chain = ch % 3 + 1; return; }   // armed: weapon swings
       if (b === 'heavy') return this.attack('heavy', o, G, 'heavy');
       if (b === 'light') { const n = ch % 4 + 1; this.attack('light' + n, o, G); this.chain = n; return; }
     }

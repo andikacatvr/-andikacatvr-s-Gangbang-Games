@@ -12,6 +12,6 @@ const srv = http.createServer((q, r) => {
   if (q.url.split('?')[0] !== '/') { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); r.end(html);
 });
 let port = +(process.env.PORT || 5173); srv.on('error', e => { if (e.code === 'EADDRINUSE') srv.listen(++port, '127.0.0.1'); else throw e; });
-srv.on('listening', () => { const u = `http://localhost:${port}`; console.log(`\n  GIRLSTA — GIRL STAR / GIRL GANGSTER\n  Buka: ${u}\n  Berhenti: Ctrl + C\n`); if (!process.env.NO_OPEN && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', u], { stdio: 'ignore', detached: true }).unref(); });
+srv.on('listening', () => { const u = `http://localhost:${port}`; console.log(`\n  GIRLSTA\n  Buka: ${u}\n  Berhenti: Ctrl + C\n`); if (!process.env.NO_OPEN && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', u], { stdio: 'ignore', detached: true }).unref(); });
 srv.listen(port, '127.0.0.1');
-for (const d of [here, '07_Boxing_Glove', '08_Map_Subway', '12_Map_Sewer', '13_Map_Train', '14_Map_Snow', '15_Map_Church', '09_Rigged_Characters'].map(d => path.resolve(root, d))) fs.watch(d, { recursive: true }, (_, f) => { if (f && !/\.(js|html|glb|json)$/.test(f)) return; clearTimeout(timer); timer = setTimeout(() => make(), 250); });
+for (const d of [here, '07_Boxing_Glove', '08_Map_Subway', '12_Map_Sewer', '13_Map_Train', '14_Map_Snow', '15_Map_Church', '23_Map_Camp', '09_Rigged_Characters'].map(d => path.resolve(root, d))) fs.watch(d, { recursive: true }, (_, f) => { if (f && !/\.(js|html|glb|json)$/.test(f)) return; clearTimeout(timer); timer = setTimeout(() => make(), 250); });
