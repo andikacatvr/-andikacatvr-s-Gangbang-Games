@@ -1,7 +1,7 @@
 """Rig + bake every clip. usage: build.py outdir  -> <Name>/<NAME>_RIGGED_V1.glb / _HD + moves.json"""
 import sys, json, struct, os, numpy as np, glb, rig, moves, fix_shading
 R = '../../'; OUT = sys.argv[1]; FPS = 30; os.makedirs(OUT, exist_ok=True)
-CAST = dict(Kristin='03_Version_Kristin/v14/KRISTIN_PS2_V14', Sherlyn='04_Version_Sherlyn/v2/SHERLYN_PS2_V2', Brittany='05_Version_Brittany/v3/BRITTANY_PS2_V3', Ruth='06_Version_Ruth/v7/RUTH_PS2_V7', Jini='11_Version_Jini/v15/JINI_PS2_V15', Tifa='18_Version_Tifa/v1/TIFA_PS2_V1', Nina='17_Version_Nina/v5/NINA_PS2_V5', Cindy='20_Version_Cindy/v6/CINDY_PS2_V6', Louisa='21_Version_Louisa/v1/LOUISA_PS2_V1', Roxxane='19_Version_Roxxane/v4/ROXXANE_PS2_V4')   # proportions evened out (proportion_pipeline/fix_proportions.py); Kristin/Ruth/Jini faces centred on top (rig_pipeline/fix_face.py)
+CAST = dict(Kristin='Characters_Female/03_Version_Kristin/v17/KRISTIN_PS2_V17', Sherlyn='Characters_Female/04_Version_Sherlyn/v2/SHERLYN_PS2_V2', Brittany='Characters_Female/05_Version_Brittany/v3/BRITTANY_PS2_V3', Ruth='Characters_Female/06_Version_Ruth/v8/RUTH_PS2_V8', Jini='Characters_Female/11_Version_Jini/v17/JINI_PS2_V17', Tifa='Characters_Female/18_Version_Tifa/v1/TIFA_PS2_V1', Nina='Characters_Female/17_Version_Nina/v5/NINA_PS2_V5', Cindy='Characters_Female/20_Version_Cindy/v6/CINDY_PS2_V6', Louisa='Characters_Female/21_Version_Louisa/v1/LOUISA_PS2_V1', Roxxane='Characters_Female/19_Version_Roxxane/v4/ROXXANE_PS2_V4', Lucius='Characters_Male/24_Version_Lucius/v1/LUCIUS_PS2_V1', Mikell='Characters_Male/25_Version_Mikell/v1/MIKELL_PS2_V1', Lee='Characters_Male/26_Version_Lee/v1/LEE_PS2_V1', Steve='Characters_Male/27_Version_Steve/v1/STEVE_PS2_V1', Kirana='Characters_Female/22_Version_Kirana/v1/KIRANA_PS2_V1', Jacob='Characters_Male/29_Version_Jacob/v1/JACOB_PS2_V1')   # proportions evened out (proportion_pipeline/fix_proportions.py); Kristin/Ruth faces centred on top (rig_pipeline/fix_face.py); Jini V17 = V15 body + V2 head at cast proportions (jini_pipeline/build_jini_v16.py, build_jini_v17.py)
 def pchip(x, Y, xi, per=False, tin=None, t0=None):
     """smooth monotone spline: eases in and out of every key and never overshoots"""
     x, Y = np.array(x, float), np.array(Y, float)
@@ -88,8 +88,11 @@ def write(ch, src, clips, out):
     while len(buf) % 4: buf.append(0)
     js['buffers'] = [dict(byteLength=len(buf))]; h = json.dumps(js, separators=(',', ':')).encode(); h += b' ' * (-len(h) % 4)
     with open(out, 'wb') as f: f.write(struct.pack('<III', 0x46546C67, 2, 28 + len(h) + len(buf)) + struct.pack('<II', len(h), 0x4E4F534A) + h + struct.pack('<II', len(buf), 0x004E4942) + bytes(buf))
+ONLY = [n for n in os.environ.get('ONLY', '').split(',') if n]   # ONLY=Jacob python build.py ../../09_Rigged_Characters : rig just these, keep the rest of moves.json
+if ONLY: CAST = {k: v for k, v in CAST.items() if k in ONLY}
 META = {}; CHK = ('Foot_L', 'Foot_R', 'Hand_L', 'Hand_R', 'Head', 'LowerLeg_L', 'LowerLeg_R', 'LowerArm_L', 'LowerArm_R')
-VER = dict(Kristin=6, Sherlyn=3, Brittany=4, Ruth=6, Jini=3, Tifa=1, Nina=1, Cindy=1, Roxxane=1, Louisa=1)   # bump when a character file changes; pack.mjs reads the newest
+if ONLY and os.path.exists(OUT + '/moves.json'): META = json.load(open(OUT + '/moves.json'))
+VER = dict(Kristin=9, Sherlyn=3, Brittany=4, Ruth=7, Jini=6, Tifa=1, Nina=1, Cindy=1, Roxxane=1, Louisa=1, Lucius=1, Mikell=1, Lee=1, Steve=1, Kirana=1, Jacob=1)   # bump when a character file changes; pack.mjs reads the newest
 for who, src in CAST.items():
     ch = rig.Char(R + src + '_HD.glb', who); D = moves.clips(who); B = {n: bake(ch, c) for n, c in D.items()}; bad = [n for n, b in B.items() if not np.isfinite(b[1]).all()]; low = {}
     for n, (ti, Q, H, ro) in B.items():                                        # anything under the floor?

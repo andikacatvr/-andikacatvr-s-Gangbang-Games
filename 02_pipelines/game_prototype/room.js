@@ -92,7 +92,7 @@ export function makeBoard(name, style, no) {
   const t = tex(512, 300, (x, w, h) => {
     x.fillStyle = '#121314'; x.fillRect(0, 0, w, h);
     x.strokeStyle = '#d9d4c4'; x.lineWidth = 6; x.strokeRect(10, 10, w - 20, h - 20); x.lineWidth = 2; x.strokeRect(20, 20, w - 40, h - 40);
-    x.fillStyle = '#e8e3d2'; x.textAlign = 'center'; x.font = 'bold 30px "Courier New", monospace'; x.fillText('GIRLSTA  POLICE  DEPT.', w / 2, 62);
+    x.fillStyle = '#e8e3d2'; x.textAlign = 'center'; x.font = 'bold 30px "Courier New", monospace'; x.fillText('NY WAR GANG  DEPT.', w / 2, 62);
     let fs = 96; x.font = `bold ${fs}px Impact, "Arial Narrow", sans-serif`; while (x.measureText(name.toUpperCase()).width > w - 70) x.font = `bold ${fs -= 4}px Impact, "Arial Narrow", sans-serif`;
     x.fillText(name.toUpperCase(), w / 2, 160);
     x.font = 'bold 28px "Courier New", monospace'; x.fillText(`#${String(no).padStart(3, '0')}-${(no * 7919 % 9000 + 1000)}`, w / 2, 208); x.fillText(`${style}   12-19-26`, w / 2, 248);

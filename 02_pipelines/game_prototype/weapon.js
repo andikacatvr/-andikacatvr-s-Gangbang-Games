@@ -53,7 +53,7 @@ export class Arms {
     const bag = [...TYPES].sort(() => Math.random() - .5); for (let i = 0; i < n; i++) { const w = this.make(bag[i % bag.length]), at = this.spot(fighters); this.lay(w, at[0], at[1]); }
   }
   spot(fighters) {   // somewhere open: not on top of anyone, off the platform edge
-    for (let k = 0; k < 40; k++) { const x = (Math.random() * 2 - 1) * (B.x - 1.2), z = Math.max(1.5, B.z0 + .5) + Math.random() * (B.z1 - .5 - Math.max(1.5, B.z0 + .5)); if (fighters.every(f => !f.obj.visible || Math.hypot(f.p.x - x, f.p.z - z) > 1.6) && this.items.every(w => w.st !== 'floor' || w.mesh.position.distanceTo(V.set(x, w.mesh.position.y, z)) > 1.2)) return [x, z]; }
+    for (let k = 0; k < 40; k++) { const x = (Math.random() * 2 - 1) * Math.min(B.x - 1.2, 11), z = Math.max(1.5, B.z0 + .5) + Math.random() * (B.z1 - .5 - Math.max(1.5, B.z0 + .5)); if ((!B.ok || B.ok(x, z, .4)) && fighters.every(f => !f.obj.visible || Math.hypot(f.p.x - x, f.p.z - z) > 1.6) && this.items.every(w => w.st !== 'floor' || w.mesh.position.distanceTo(V.set(x, w.mesh.position.y, z)) > 1.2)) return [x, z]; }
     return [(Math.random() * 2 - 1) * 4, 3.6];
   }
   make(type) {
@@ -123,7 +123,7 @@ export class Arms {
       }
       // falling: tumble, then settle where it lands (back inside the arena)
       m.rotation.x += w.spin.x * dt; m.rotation.y += w.spin.y * dt; m.rotation.z += w.spin.z * dt;
-      if (m.position.y <= .05 && w.v.y < 0) { const x = Math.max(-B.x + .6, Math.min(B.x - .6, m.position.x)), z = Math.max(Math.max(1.5, B.z0 + .5), Math.min(B.z1 - .4, m.position.z)); if (w.type === 'bottle' && w.v.y < -5) { this.shatter(w, m.position.clone()); continue; } this.sfx(w.type === 'bat' ? 'wood' : w.type === 'bottle' ? 'block' : 'metal'); this.lay(w, x, z); }
+      if (m.position.y <= .05 && w.v.y < 0) { const x = Math.max(-B.x + .6, Math.min(B.x - .6, m.position.x)), z = Math.max(Math.max(1.5, B.z0 + .5), Math.min(B.z1 - .4, m.position.z)); if (w.type === 'bottle' && w.v.y < -5) { this.shatter(w, m.position.clone()); continue; } if (B.ok && !B.ok(x, z, .2)) { const s = this.spot(fighters); w.v.set(0, 0, 0); this.lay(w, s[0], s[1]); continue; } this.sfx(w.type === 'bat' ? 'wood' : w.type === 'bottle' ? 'block' : 'metal'); this.lay(w, x, z); }
     }
     // the CPU picks up what it walks over
     for (const f of fighters) if (f.obj.visible && !this.human(f) && !f.wpn && !f.pickW && f.st === 'free' && !f.ko && Math.random() < dt * 4) { const w = this.near(f, .8); if (w) this.pick(f, w); }

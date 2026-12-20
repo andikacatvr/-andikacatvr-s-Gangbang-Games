@@ -6,9 +6,10 @@ import { Fighter, INFO, B, wrap } from './fighter.js'; import { AI } from './ai.
 
 // every fighter belongs to one gang. crew = rival members besides the boss (named members included); hp / pow = rival boss HP multiplier and crew punch; tier scales both crews
 export const GANGS = [
-  { id: 'concrete', name: 'CONCRETE QUEENS', boss: 'Kristin', members: ['Ruth', 'Jini'], color: 0x5d8dff, crew: 10, hp: 1.4, pow: .52, tier: 0, desc: 'Iron Street brawlers. Elbows, haymakers and a cigarette burn.' },
-  { id: 'pit', name: 'PIT DOLLS', boss: 'Sherlyn', members: ['Tifa', 'Roxxane'], color: 0xff6a5a, crew: 10, hp: 1.7, pow: .53, tier: 1, desc: 'Wrestlers and punks. They grab you and drag you down.' },
-  { id: 'blackout', name: 'BLACKOUT GIRLS', boss: 'Brittany', members: ['Nina', 'Cindy', 'Louisa'], color: 0xb56bff, crew: 15, hp: 2.0, pow: .4, tier: 2, desc: 'The biggest gang in the city. Kicks from every angle.' }];
+  { id: 'concrete', name: 'CONCRETE QUEENS', boss: 'Kristin', members: ['Jini', 'Kirana'], color: 0x5d8dff, crew: 10, hp: 1.4, pow: .52, tier: 0, desc: 'Iron Street brawlers. Elbows, haymakers, a cigarette burn, and one quiet girl who kicks.' },
+  { id: 'pit', name: 'PIT DOLLS', boss: 'Sherlyn', members: ['Tifa'], color: 0xff6a5a, crew: 10, hp: 1.7, pow: .53, tier: 1, desc: 'Wrestlers and punks. They grab you and drag you down.' },
+  { id: 'blackout', name: 'BLACKOUT GIRLS', boss: 'Brittany', members: ['Nina', 'Cindy'], color: 0xb56bff, crew: 15, hp: 2.0, pow: .4, tier: 2, desc: 'The biggest gang in the city. Kicks from every angle.' },
+  { id: 'crows', name: 'NIGHT CROWS', boss: 'Lucius', members: ['Mikell', 'Lee', 'Steve', 'Jacob'], color: 0x8c9bb4, crew: 12, hp: 1.9, pow: .5, tier: 2, desc: 'One pale man, two schoolboys with short fuses, a drifter in black leather, a boxer in gold chains, and their hooded ghosts. Nobody talks, everybody bleeds.' }];
 export const gangOf = n => GANGS.find(g => g.boss === n || g.members.includes(n));
 export const TEAM = { pc: 0xffcf3c, ally: 0x36c4ff, enemy: 0xff3434, calm: 0xc8c2b4, mad: 0xff9a2a };
 const ALLIES = 10, BYSTANDERS = 4, POOL = ALLIES + Math.max(...GANGS.map(g => g.crew)) + BYSTANDERS, R = Math.random;
@@ -51,7 +52,7 @@ export class Brawl {
   start(rival, pcName, lvl) {
     this.stop(); const C = this.chars, mine = this.mine = gangOf(pcName), k = rival.tier; this.rival = rival; this.lvl = lvl; this.result = null; this.waiting = true; this.lockT = 0; this.pt = 0; this.kos = 0;
     while (this.pool.length < POOL) this.pool.push(this.make(this.pool.length));
-    const all = this.all = [], gl = Math.max(0, lvl - 1), calmStyle = ['Roxxane', 'Nina', 'Cindy', 'Tifa', 'Louisa', 'Jini', 'Ruth'].find(n => n !== pcName);
+    const all = this.all = [], gl = Math.max(0, lvl - 1), calmStyle = ['Nina', 'Cindy', 'Tifa', 'Jini'].find(n => n !== pcName);
     const put = (f, team, x, z, yaw) => {
       f.reset(x, z, yaw); Object.assign(f, { team, tg: null, lastBy: null, fled: false, fleeT: 0, eng: false, nin: {}, grudge: team === 2 ? new Set() : null, mom: 0, thinkT: R() * .4, side: R() < .5 ? 1 : -1, hitWall: false, inp: {} });
       f.dm = f.dm || { p: new T.Vector3(), hittable: false, st: 'none', ko: false }; f.obj.visible = true; f.st = 'intro'; f.a.play('intro', { fade: .01, at: R() * .4 }); this.ring(f); all.push(f); return f; };

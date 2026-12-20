@@ -71,7 +71,7 @@ class Char:
                     else: ax = nz(J['Fingers2' + s] - J['Fingers1' + s]); u = (P - J['Fingers1' + s]) @ ax; L = np.linalg.norm(J['Fingers2' + s] - J['Fingers1' + s]); a, b = ss(-.008, .008, u), ss(L - .007, L + .007, u); w[:, BI['Hand' + s]] = 1 - a; w[:, BI['Fingers1' + s]] = a * (1 - b); w[:, BI['Fingers2' + s]] = a * b
                 elif n in ('Arms', 'Accessories') or (n in ('Jacket', 'Shirt', 'Hoodie', 'Fur') and abs(P[:, 0]).max() > .22): arm(P, w, s, sg)
                 elif n == 'Torso': spine(P, w); w[:, BI['Chest']] += w[:, BI['Neck']]; w[:, BI['Neck']] = 0
-                elif n in ('Jacket', 'Shirt', 'Hoodie', 'Fur'): spine(P, w)
+                elif n in ('Jacket', 'Shirt', 'Hoodie', 'Fur', 'Bag'): spine(P, w)          # Bag: a shoulder bag and its strap ride on the torso
                 elif n in ('Jeans', 'Pants', 'Shorts', 'Legs', 'Socks') and oneside: leg(P, w, s, sg)
                 elif n in ('Jeans', 'Pants', 'Shorts', 'Belt'): w[:, BI['Hips']] = 1; pelvis(P, w, 1)
                 elif n == 'Skirt': w[:, BI['Hips']] = 1; pelvis(P, w, .9)

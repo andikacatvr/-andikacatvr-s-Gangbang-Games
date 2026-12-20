@@ -1,5 +1,5 @@
 """Kristin V13: a loose lock of hair down the right side of her face (viewer's left), to balance the bang over her left eye.
-usage (from this folder): python add_lock.py src_stem out_stem      e.g. (V14) LOCK_DX=.014 python add_lock.py <fix_head.py output stem> ../../03_Version_Kristin/v14/KRISTIN_PS2_V14
+usage (from this folder): python add_lock.py src_stem out_stem      e.g. (V14) LOCK_DX=.014 python add_lock.py <fix_head.py output stem> ../../Characters_Female/03_Version_Kristin/v14/KRISTIN_PS2_V14
 A ribbon of hair-card quads that follows the face surface ~7 mm out, appended to the Hair primitive (so the rig weights it like hair);
 UVs reuse a strand column of the hair atlas whose alpha ends in pointed tips."""
 import sys, json, struct, numpy as np

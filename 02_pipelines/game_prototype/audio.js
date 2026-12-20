@@ -1,4 +1,4 @@
-// Every sound is synthesised, so there is nothing to license or load.
+// Every sound is synthesised except the title song (title_music.wav, packed into the page as #titleMusic).
 let ac, out, nz, rum, crowd, mus, on = true, next = 0, step = 0;
 export function start() {
   if (ac) return ac.resume(); ac = new (window.AudioContext || window.webkitAudioContext)(); const cmp = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = .8; out.connect(cmp); cmp.connect(ac.destination);
@@ -6,7 +6,7 @@ export function start() {
   const loop = (type, f, q) => { const s = ac.createBufferSource(); s.buffer = nz; s.loop = true; const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ac.createGain(); g.gain.value = 0; s.connect(b); b.connect(g); g.connect(out); s.start(); return { g: g.gain, f: b.frequency }; };
   rum = loop('lowpass', 130, 1); crowd = loop('bandpass', 750, .6); crowd.g.value = .012; mus = ac.createGain(); mus.gain.value = .30; mus.connect(out);
 }
-export const toggle = () => { on = !on; if (out) out.gain.value = on ? .8 : 0; return on; };
+export const toggle = () => { on = !on; if (out) out.gain.value = on ? .8 : 0; if (tg) tg.gain.value = on ? 1 : 0; return on; };
 function noise(t, dur, type, f0, f1, g, q = 1, to = out) { const s = ac.createBufferSource(); s.buffer = nz; const b = ac.createBiquadFilter(); b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + dur); const a = ac.createGain(); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(b); b.connect(a); a.connect(to); s.start(t, Math.random()); s.stop(t + dur); }
 function tone(t, dur, type, f0, f1, g, to = out) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); const a = ac.createGain(); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(a); a.connect(to); o.start(t); o.stop(t + dur); }
 export function sfx(n) {
@@ -39,10 +39,27 @@ export function sfx(n) {
 export function train(level) { if (ac) { rum.g.setTargetAtTime(Math.min(.75, level), ac.currentTime, .12); rum.f.setTargetAtTime(90 + 260 * level, ac.currentTime, .2); } }
 // boom-bap loop, 92 bpm
 export function music(hot) {
-  if (!ac || ac.state !== 'running') return; const s16 = 60 / 92 / 4; if (next < ac.currentTime) next = ac.currentTime + .05;
+  if (!ac || ac.state !== 'running' || tv > .05) return; const s16 = 60 / 92 / 4; if (next < ac.currentTime) next = ac.currentTime + .05;   // (tv: the title song has the floor)
   while (next < ac.currentTime + .18) {
     const k = step % 32, t = next + (k % 2 ? s16 * .16 : 0); if ([0, 7, 10, 16, 22, 26].includes(k)) { tone(t, .22, 'sine', 120, 42, .95, mus); noise(t, .02, 'lowpass', 1800, 400, .3, 1, mus); } if (k % 16 === 4 || k % 16 === 12) { noise(t, .16, 'bandpass', 1900, 1100, .6, .7, mus); tone(t, .09, 'triangle', 220, 130, .35, mus); }
     if (k % 2 === 0 || hot) noise(t, k % 8 === 6 ? .12 : .035, 'highpass', 8000, 7000, hot ? .20 : .13, 1, mus); const bl = { 0: 55, 6: 55, 10: 65.4, 16: 49, 22: 49, 26: 58.3 }[k]; if (bl) tone(t, .34, 'triangle', bl, bl * .99, .75, mus); if (k === 0 || k === 12 || k === 18) for (const f of (k < 16 ? [220, 261.6, 329.6] : [196, 233, 293.7])) tone(t, .5, 'triangle', f, f * .995, .07, mus);
     next += s16; step++;
   }
+}
+
+// title song: loops seamlessly while the title / main menu is up, fades out when you head into the game. Browsers refuse sound
+// before the first click or key press, so its audio context is only made (and the song decoded) on that first gesture: making or
+// resuming it any earlier just floods the console with autoplay warnings.
+let tc, tg, tf, tsrc, tbuf, tv = 0;
+function tUnlock() {
+  if (tc) { if (tc.state === 'suspended') tc.resume().catch(() => {}); return; }
+  const e = document.getElementById('titleMusic'); if (!e) return; tc = new (window.AudioContext || window.webkitAudioContext)(); tg = tc.createGain(); tg.gain.value = on ? 1 : 0; tf = tc.createGain(); tf.gain.value = 0; tf.connect(tg); tg.connect(tc.destination);
+  const s = atob(e.textContent.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); tc.decodeAudioData(b.buffer).then(d => { tbuf = d; }, err => console.warn('title song failed to decode', err));
+}
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, tUnlock, true);
+export function title(want, dt) {
+  if (!tc) return;
+  if (want && tbuf && !tsrc) { tsrc = tc.createBufferSource(); tsrc.buffer = tbuf; tsrc.loop = true; tsrc.connect(tf); tsrc.start(); }
+  tv += ((want ? .75 : 0) - tv) * Math.min(1, dt * (want ? 2.5 : 1.8)); if (!want && tv < .005) tv = 0; tf.gain.value = tv;
+  if (!want && tv === 0 && tsrc) { tsrc.stop(); tsrc.disconnect(); tsrc = null; }   // next time the title comes up it starts from the top
 }
