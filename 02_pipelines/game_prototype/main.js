@@ -32,7 +32,7 @@ const ui = { msg(t, c = '#fff', ms = 900, big = false) { if (G.quiet) return; co
 // ================================================================== trains
 class Trains {
   constructor(gltf) { this.m = new T.AnimationMixer(gltf.scene); this.m.clipAction(gltf.animations[0]).play(); this.n = gltf.scene.getObjectByName('Train_A'); this.b = gltf.scene.getObjectByName('Train_B'); this.t = 17; this.v = 0; this.x = 0; this.said = -1; }
-  update(dt) { const o = this.n.position.x, ob = this.b.position.x; this.t += dt; const k = Math.floor(this.t / 24), p = this.t % 24; this.m.setTime(p); this.x = this.n.position.x; if (dt > 0) { const v = (this.x - o) / dt; this.v = Math.abs(v) > 60 ? 0 : v; } const near = x => Math.max(0, 1 - Math.max(0, Math.abs(x) - 23) / 60), vb = Math.abs(ob - this.b.position.x) / Math.max(dt, .001); snd.train(near(this.x) * Math.min(1, Math.abs(this.v) / 13) * .7 + near(this.b.position.x) * (vb > 1 && vb < 60 ? .4 : 0)); if (G.on && p > .7 && this.said !== k) { this.said = k; ui.msg('⚠ TRAIN COMING', '#ffd23c', 2600); snd.sfx('chime'); this.hornAt = this.t + 1.5; } if (this.hornAt && this.t > this.hornAt) { this.hornAt = 0; if (G.on) snd.sfx('horn'); } }
+  update(dt) { const o = this.n.position.x, ob = this.b.position.x; this.t += dt; const k = Math.floor(this.t / 24), p = this.t % 24; this.m.setTime(p); this.x = this.n.position.x; if (dt > 0) { const v = (this.x - o) / dt; this.v = Math.abs(v) > 60 ? 0 : v; } const near = x => Math.max(0, 1 - Math.max(0, Math.abs(x) - 23) / 60), vb = Math.abs(ob - this.b.position.x) / Math.max(dt, .001); snd.train(near(this.x) * Math.min(1, Math.abs(this.v) / 13) * .7 + near(this.b.position.x) * (vb > 1 && vb < 60 ? .4 : 0)); if (G.on && p > .7 && this.said !== k) { this.said = k; snd.sfx('chime'); this.hornAt = this.t + 1.5; } if (this.hornAt && this.t > this.hornAt) { this.hornAt = 0; if (G.on) snd.sfx('horn'); } }
   at(x, lead = 0) { return Math.abs(x - this.x) < 23.2 + lead * Math.abs(this.v); }
   hitsTrack(x, lead = 0) { return (Math.abs(this.v) > 1.5 || lead === 0) && this.at(x, lead); }
 }
@@ -285,11 +285,11 @@ const G = {
     a.landed = true; a.combo++; a.comboT = 1.5; o.combo = 0; this.gain(a, h.dmg * 1.0); this.gain(o, h.dmg * .5); this.impact(p, heavy ? 1.25 : .7, { stop: heavy ? .10 : .045, c: a.hot ? 0xff7a20 : 0xffd080 }); o.shake = heavy ? 1.4 : .7; sfx(heavy ? 'heavy' : h.fx); if (heavy) { sfx('cheer'); this.hype(); } return true;
   },
   parry(o, a) { o.yaw = o.ang(a); o.go('counter', 'counter', { fade: .04 }); o.inv = .5; a.go('hit', 'stagger', { fade: .08, speed: .55 }); sfx('parry'); fx.hit(this.spot(a, 'head'), .9, 0x8fd0ff); this.slowFor(.45, .3); this.gain(o, 14); ui.msg('REVERSAL!', '#8fd0ff', 800); },
-  holdHit(a, o, h) { if (!this.H) return; o.hurt(h.dmg * a.i.pow, this); o.a.play('heldHit', { fade: .03 }); this.impact(this.spot(o, 'body'), .75); sfx('punch'); this.gain(a, 8); this.gain(o, 3); a.combo++; a.comboT = 1.5; if (o.hp <= 0) { this.H = null; o.ko = true; this.ko(o, a); o.go('air', 'knockdown', { fade: .05 }); a.free(.2); } },
+  holdHit(a, o, h) { if (!this.H) return; o.hurt(h.dmg * a.i.pow, this); o.a.play('heldHit', { fade: .05 }); o.flinch(a, -2, -5); this.impact(this.spot(o, 'body'), .75); sfx('punch'); this.gain(a, 8); this.gain(o, 3); a.combo++; a.comboT = 1.5; if (o.hp <= 0) { this.H = null; o.ko = true; this.ko(o, a); o.go('air', 'knockdown', { fade: .05 }); a.free(.2); } },
   shove(a, o) { if (o.st !== 'held') return; this.H = null; o.hurt(3, this); o.st = 'thrown'; o.t = 0; o.ry = 0; o.hitWall = false; o.runYaw = o.yaw = a.throwYaw; o.a.play('stumble', { fade: .10 }); sfx('whooshBig'); if (o.hp <= 0) o.hp = 1; },
-  wall(f, nx, nz, kind) { if (this.map === 'church' && Math.abs(nx) > .5) kind = 'wood'; sfx(kind); V.copy(f.p); V.y = 1.1; this.impact(V.clone(), 1.2, { stop: .09 }); fx.dust(V, 1); f.hitWall = true; this.hype(); sfx('cheer'); if (f.ko) return; f.hurt(10, this); this.gain(this.other(f), 10); f.yaw = Math.atan2(nx, nz); if (f.hp <= 0) { f.ko = true; this.ko(f, this.other(f)); f.go('air', 'knockdown', { fade: .06 }); return; } f.go('hit', 'wall', { fade: .05 }); ui.msg('WALL SLAM!', '#ffcf70', 700); },
+  wall(f, nx, nz, kind) { if (this.map === 'church' && Math.abs(nx) > .5) kind = 'wood'; sfx(kind); V.copy(f.p); V.y = 1.1; this.impact(V.clone(), 1.2, { stop: .09 }); fx.dust(V, 1); f.hitWall = true; this.hype(); sfx('cheer'); if (f.ko) return; f.hurt(10, this, true); this.gain(this.other(f), 10); f.yaw = Math.atan2(nx, nz); if (f.hp <= 0) { f.ko = true; this.ko(f, this.other(f)); f.go('air', 'knockdown', { fade: .06 }); return; } f.go('hit', 'wall', { fade: .05 }); ui.msg('WALL SLAM!', '#ffcf70', 700); },
   edge(f) { if (this.map === 'camp') { f.p.z = B.z0; V.copy(f.p); V.y = .3; fx.dust(V, 1); return this.wall(f, 0, 1, 'wood'); } if (this.map === 'church') { f.p.z = B.z0; V.copy(f.p); V.y = .3; fx.dust(V, 1.2); return this.wall(f, 0, 1, 'slam'); } if (this.map === 'snow') { f.p.z = B.z0; V.copy(f.p); V.y = .5; fx.dust(V, 1.6, 0xeef3ff); return this.wall(f, 0, 1, 'slam'); } if (this.map === 'train') { f.p.z = B.z0; return this.wall(f, 0, 1, 'metal'); } if (this.map === 'sewer') { f.p.z = B.z0; return this.wall(f, 0, 1, 'slam'); } if (this.train.at(f.p.x)) { if (Math.abs(this.train.v) < 3) { f.p.z = B.z0; return this.wall(f, 0, 1, 'metal'); } return this.trainHit(f); } f.p.z = -.05; f.hitWall = true; f.st = 'track'; f.t = 0; f.vy = 1.6; f.ev = false; f.ry = 0; f.a.play('launch', { fade: .15, at: .25 }); sfx('whooshBig'); ui.msg('ON THE TRACKS!', '#ff7050', 1100); this.hype(); },
-  trainHit(f) { sfx('horn'); sfx('metal'); sfx('ulti'); V.copy(f.p); V.y = 1; this.impact(V.clone(), 2, { stop: .16 }); ui.msg('HIT BY THE TRAIN!', '#ff4030', 1500, true); f.p.y = 0; f.p.z = B.z0 + .1; f.yaw = Math.PI; f.hitWall = false; f.hurt(45, this); if (f.hp <= 0 && !f.ko) { f.ko = true; this.ko(f, this.other(f)); } f.go('air', 'launch', { fade: .04 }); f.hitWall = true; sfx('cheer'); this.hype(); },
+  trainHit(f) { sfx('horn'); sfx('metal'); sfx('ulti'); V.copy(f.p); V.y = 1; this.impact(V.clone(), 2, { stop: .16 }); ui.msg('HIT BY THE TRAIN!', '#ff4030', 1500, true); f.p.y = 0; f.p.z = B.z0 + .1; f.yaw = Math.PI; f.hitWall = false; f.hurt(45, this, true); if (f.hp <= 0 && !f.ko) { f.ko = true; this.ko(f, this.other(f)); } f.go('air', 'launch', { fade: .04 }); f.hitWall = true; sfx('cheer'); this.hype(); },
   land(f, track) { if (track) f.bn = .3; V.copy(f.p); fx.dust(V, track ? 1.5 : 1.35, this.map === 'snow' ? 0x8f9cb0 : undefined); if (this.map === 'snow') for (let k = 0; k < 14; k++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 2.2; fx.one('dust', V, { v: [Math.cos(a) * v, 1.5 + Math.random() * 2.5, Math.sin(a) * v], s0: .06 + Math.random() * .05, s1: .02, life: .5 + Math.random() * .3, g: 8, a: .95, c: 0xa8bcd6 }); } sfx('slam'); const wet = G.map === 'sewer' && train.level > .15; if (wet) { V.y = train.level; fx.splash(V, 1.6); sfx('splash'); if (!f.ko) { f.hurt(4, this); if (f.hp <= 0) f.hp = 1; ui.msg('SPLASH!', '#9fe6ff', 600); } } if (!this.quiet) this.shake = Math.max(this.shake, .1); if (track && !f.ko) { f.hurt(12, this); if (f.hp <= 0) f.hp = 1; } },
   // ---------------- synchronised throws and ultimates
   pair(a, o, kind) {
@@ -300,35 +300,25 @@ const G = {
   cpu(f) { return this.brawl ? !f.pc : !!f.ai; },
   pairInput(f, inp) { const P = this.P, e = inp.block && !f.wasRev; f.wasRev = inp.block; if (P && P.o === f && e && !P.tried) { P.tried = true; if (P.t < P.rev && Math.random() < .45 + .45 * f.hp / f.maxhp) this.reverse(); } },
   reverse() { const { a, o } = this.P; this.P = null; this.slow = 1; a.yaw = wrap(a.yaw + a.ry); a.ry = 0; o.ry = 0; a.p.y = o.p.y = 0; o.yaw = o.ang(a); this.parry(o, a); this.gain(o, 10); },
-  // ---------------- on the ground: SmackDown floor game and the 1-2-3
+  // ---------------- on the ground: stomp, drop, pick him up to finish him
   torso(o) { return [o.p.x - Math.sin(o.yaw) * .3, o.p.z - Math.cos(o.yaw) * .3]; },
-  groundOK(a, o) { if (o.st !== 'down' || o.ko || this.P || this.PIN) return false; const [x, z] = this.torso(o); return Math.hypot(a.p.x - x, a.p.z - z) < 1.45; },
+  groundOK(a, o) { if (o.st !== 'down' || o.ko || this.P) return false; const [x, z] = this.torso(o); return Math.hypot(a.p.x - x, a.p.z - z) < 1.45; },
   ground(a, o, b) {
     const [tx, tz] = this.torso(o), y = o.yaw, sx = Math.cos(y), sz = -Math.sin(y), s = (a.p.x - tx) * sx + (a.p.z - tz) * sz >= 0 ? 1 : -1;
     if (b === 'grab') { const fx = o.p.x + Math.sin(y) * 1.0, fz = o.p.z + Math.cos(y) * 1.0; a.go('lift', 'liftUp', { fade: .12 }); a.to = { x: fx, z: fz, yaw: Math.atan2(o.p.x - fx, o.p.z - fz) }; o.go('getup', 'getup', { fade: .1, speed: 1.6 }); o.inv = .7; o.pickedBy = a; sfx('grab'); return; }   // pick him up: he stands, dazed
-    if (b === 'pin' && this.brawl) b = 'light';
     const d = b === 'light' ? .56 : .60, x = tx + sx * s * d, z = tz + sz * s * d; a.to = { x, z, yaw: Math.atan2(tx - x, tz - z) };
-    if (b === 'pin') return this.pin(a, o);
     a.go('gnd', b === 'heavy' ? 'gDrop' : 'stomp', { fade: .08 }); sfx('whoosh');
   },
   groundHit(a, o, h) {
     if (o.st !== 'down' || o.ko) return; o.hurt(h.dmg * a.i.pow, this); o.a.play('lieHit', { fade: .03 }); o.t = Math.max(0, o.t - .3); this.impact(this.spot(o, 'body'), .9, { stop: .06 }); o.shake = 1; sfx('heavy'); this.gain(a, 6); a.combo++; a.comboT = 1.5;
     if (o.hp <= 0) { o.ko = true; this.ko(o, a); }
   },
-  pin(a, o) { if (this.PIN || this.over) return; a.go('pin', 'cover', { fade: .1 }); o.st = 'pinned'; o.t = 0; o.mash = 0; const f = o.hp / o.maxhp; this.PIN = { a, o, t: 0, n: 0, need: f > .62 ? 0 : Math.round((3 + (.62 - f) / .62 * 20) * (o.finT > 0 ? 1.4 : 1)), kick: .35 + Math.random() * .3 }; sfx('grab'); ui.msg('PIN!', '#ffcf3c', 600); },
-  pinStep(dt) {
-    const Q = this.PIN; if (!Q) return; const { a, o } = Q; if (a.st !== 'pin' || o.st !== 'pinned') { if (o.st === 'pinned') { o.st = 'down'; o.t = 0; } this.PIN = null; return; } Q.t += dt;
-    if ((Q.need === 0 && Q.t > Q.kick) || (Q.need > 0 && o.mash >= Q.need)) return this.kickout(a, o);
-    const C = [.75, 1.5, 2.25]; if (Q.n < 3 && Q.t >= C[Q.n]) { Q.n++; sfx('block'); if (Q.n < 3) ui.msg(String(Q.n), '#fff', 600, true); else this.pinWin(a, o); }
-  },
-  kickout(a, o) { this.PIN = null; o.st = 'down'; o.t = .3; o.a.play('kickout', { fade: .06 }); a.go('uncover', 'coverOff', { fade: .08 }); a.to = null; ui.msg('KICK OUT!', '#8fd0ff', 800); sfx('whoosh'); this.gain(o, 8); },
-  pinWin(a, o) { this.PIN = null; o.ko = true; o.st = 'down'; this.over = true; this.winner = a; this.overT = 0; this.slowFor(1.2, .3); sfx('ulti'); sfx('cheer'); this.hype(); ui.msg('3! PINFALL', '#ffcf3c', 2200, true); },
   pairStep(dt) {
     const P = this.P; if (!P) return; if (P.cpuRev > 0 && P.t >= P.cpuRev) { P.cpuRev = -1; if (P.t < P.rev) return this.reverse(); } const { a, o, ca, cv } = P, t = a.a.t, k0 = Math.min(1, P.t / .22), k = k0 * k0 * (3 - 2 * k0); P.t += dt; const r = rootAt(ca, t), s = Math.sin(P.yaw), c = Math.cos(P.yaw), ax = P.x + r[0] * c + r[1] * s, az = P.z - r[0] * s + r[1] * c; a.yaw = P.yaw; a.ry = r[2] * Math.PI / 180; a.p.set(T.MathUtils.lerp(P.a0.x, ax, k), 0, T.MathUtils.lerp(P.a0.z, az, k));
     if (o.st === 'pair') { const lk = ca.lock ? rootAt(ca, Math.min(t, ca.lock[1])) : [0, 0, 0], y = P.yaw + lk[2] * Math.PI / 180, bx = P.x + Math.sin(y) * .72, bz = P.z + Math.cos(y) * .72, vy = y + Math.PI, q = rootAt(cv, o.a.t), vs = Math.sin(vy), vc = Math.cos(vy); o.yaw = vy; o.ry = q[2] * Math.PI / 180; o.p.set(T.MathUtils.lerp(P.o0.x, bx + q[0] * vc + q[1] * vs, k), 0, T.MathUtils.lerp(P.o0.z, bz - q[0] * vs + q[1] * vc, k)); }
     this.slow = ca.slow && t > ca.slow[0] && t < ca.slow[1] ? .38 : 1;
     while (P.i < ca.hits.length && t >= ca.hits[P.i].t) {
-      const h = ca.hits[P.i++], end = h.end, uk = h.fx === 'ulti'; o.hurt(Math.min(h.dmg * a.i.pow, end ? 999 : o.hp - 1), this); a.combo++; a.comboT = 1.6; this.gain(o, h.dmg * .5); if (P.kind !== 'ulti') this.gain(a, h.dmg * .9); const p = this.spot(o, h.dmg > 4 && !end && a.name === 'Ruth' ? 'body' : 'head'); this.impact(p, uk ? 2.1 : end ? 1.4 : .8, { stop: uk ? .20 : end ? .11 : .05, c: P.kind === 'ulti' ? a.i.color : 0xffd080 }); o.shake = uk ? 2 : 1; sfx(h.fx === 'kick' && end ? 'heavy' : h.fx); if (h.fx === 'smoke') fx.smoke(p.clone(), 1.6); if (h.ember) fx.ash(p, h.ember); if (end) { sfx('cheer'); this.hype(); if (!uk) { this.slowFor(.42, .28); this.zoom = Math.max(this.zoom, .7); } if (uk) { $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go'); } }
+      const h = ca.hits[P.i++], end = h.end, uk = h.fx === 'ulti'; o.hurt(h.dmg * a.i.pow, this, end); a.combo++; a.comboT = 1.6; this.gain(o, h.dmg * .5); if (P.kind !== 'ulti') this.gain(a, h.dmg * .9); const p = this.spot(o, h.dmg > 4 && !end && a.name === 'Ruth' ? 'body' : 'head'); this.impact(p, uk ? 2.1 : end ? 1.4 : .8, { stop: uk ? .20 : end ? .11 : .05, c: P.kind === 'ulti' ? a.i.color : 0xffd080 }); o.shake = uk ? 2 : 1; sfx(h.fx === 'kick' && end ? 'heavy' : h.fx); if (h.fx === 'smoke') fx.smoke(p.clone(), 1.6); if (h.ember) fx.ash(p, h.ember); if (end) { sfx('cheer'); this.hype(); if (!uk) { this.slowFor(.42, .28); this.zoom = Math.max(this.zoom, .7); } if (uk) { $('#flash').classList.remove('go'); void $('#flash').offsetWidth; $('#flash').classList.add('go'); } }
       if (end) { const slam = h.fx === 'slam' || (uk && a.name === 'Sherlyn'); if (slam) { V.copy(o.p); fx.dust(V, uk ? 3.6 : 2.2); sfx('slam'); if (uk) { sfx('heavy'); fx.dust(V, 2.4); this.shake = Math.max(this.shake, .5); for (let k = 0; k < 18; k++) { const an = k / 18 * 6.28; fx.one('dust', V, { v: [Math.cos(an) * 4.5, .4 + Math.random() * .6, Math.sin(an) * 4.5], s0: .14, s1: .32, life: .55, g: 1, a: .7, c: 0x9a9184 }); } } } o.st = 'air'; o.t = 0; o.ev = slam; o.lastR = rootAt(cv, o.a.t); o.hitWall = slam; o.inv = 0; if (o.hp <= 0) { o.ko = true; this.ko(o, a); } }
     }
     if (t >= ca.dur - .05) { a.yaw = wrap(a.yaw + a.ry); a.free(.2); if (o.st === 'pair') { o.st = 'down'; o.t = 0; } this.slow = 1; this.P = null; document.body.classList.remove('cine'); $('#ult').className = ''; gloveOn(false); }
@@ -342,10 +332,10 @@ window.G = G;
 
 // ================================================================== input
 const down = new Set(), hit = new Set(); addEventListener('keydown', e => { if (!down.has(e.code)) hit.add(e.code); down.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault(); if (e.code === 'KeyM') ui.msg(snd.toggle() ? 'Sound on' : 'Sound off', '#fff', 700); if (e.code === 'Escape' && G.on) pause(); }); addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => down.clear());
-const K = [{ u: 'KeyW', d: 'KeyS', l: 'KeyA', r: 'KeyD', run: 'ShiftLeft', light: 'KeyJ', heavy: 'KeyK', grab: 'KeyL', block: 'Space', skill: 'KeyI', ulti: 'KeyU', dodge: 'KeyO', pin: 'KeyP' }, { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight', run: 'ShiftRight', light: 'Numpad1', heavy: 'Numpad2', grab: 'Numpad3', block: 'Numpad0', skill: 'Numpad4', ulti: 'Numpad5', dodge: 'Numpad6', pin: 'Numpad7' }], padB = [{}, {}];
+const K = [{ u: 'KeyW', d: 'KeyS', l: 'KeyA', r: 'KeyD', run: 'ShiftLeft', light: 'KeyJ', heavy: 'KeyK', grab: 'KeyL', block: 'Space', skill: 'KeyI', ulti: 'KeyU', dodge: 'KeyO', taunt: 'KeyP' }, { u: 'ArrowUp', d: 'ArrowDown', l: 'ArrowLeft', r: 'ArrowRight', run: 'ShiftRight', light: 'Numpad1', heavy: 'Numpad2', grab: 'Numpad3', block: 'Numpad0', skill: 'Numpad4', ulti: 'Numpad5', dodge: 'Numpad6', taunt: 'Numpad7' }], padB = [{}, {}];
 function human(n) {
-  const k = K[n], i = {}; let x = (down.has(k.r) ? 1 : 0) - (down.has(k.l) ? 1 : 0), y = (down.has(k.u) ? 1 : 0) - (down.has(k.d) ? 1 : 0); for (const a of ['light', 'heavy', 'grab', 'skill', 'ulti', 'dodge', 'pin']) i[a] = hit.has(k[a]); i.block = down.has(k.block); i.run = down.has(k.run);
-  const g = navigator.getGamepads?.()[n]; if (g) { if (Math.hypot(g.axes[0], g.axes[1]) > .25) { x = g.axes[0]; y = -g.axes[1]; } const b = j => g.buttons[j]?.pressed, e = (a, j) => { if (b(j) && !padB[n][j]) i[a] = true; padB[n][j] = b(j); }; e('light', 2); e('heavy', 3); e('grab', 1); e('dodge', 0); e('skill', 5); e('ulti', 4); e('pin', 12); e('pin', 11); i.block ||= b(6); i.run ||= b(7); }
+  const k = K[n], i = {}; let x = (down.has(k.r) ? 1 : 0) - (down.has(k.l) ? 1 : 0), y = (down.has(k.u) ? 1 : 0) - (down.has(k.d) ? 1 : 0); for (const a of ['light', 'heavy', 'grab', 'skill', 'ulti', 'dodge', 'taunt']) i[a] = hit.has(k[a]); i.block = down.has(k.block); i.run = down.has(k.run);
+  const g = navigator.getGamepads?.()[n]; if (g) { if (Math.hypot(g.axes[0], g.axes[1]) > .25) { x = g.axes[0]; y = -g.axes[1]; } const b = j => g.buttons[j]?.pressed, e = (a, j) => { if (b(j) && !padB[n][j]) i[a] = true; padB[n][j] = b(j); }; e('light', 2); e('heavy', 3); e('grab', 1); e('dodge', 0); e('skill', 5); e('ulti', 4); e('taunt', 12); e('taunt', 11); i.block ||= b(6); i.run ||= b(7); }
   const a = Math.atan2(cam.position.x - look.x, cam.position.z - look.z), s = Math.sin(a), c = Math.cos(a); i.mx = x * c - y * s; i.mz = -x * s - y * c; return i;
 }
 
@@ -354,7 +344,7 @@ const look = new T.Vector3(0, 1.1, 3.6), cp = new T.Vector3(0, 1.8, 7.4); let ca
 function camera(dt, rt) {
   const k = r => 1 - Math.exp(-rt * r); G.shake = Math.max(0, G.shake - rt * .35 - G.shake * rt * 5); G.zoom = Math.max(0, G.zoom - rt * 2.2); let fov = 42;
   if (G.mode === 'title' || G.mode === 'menu') { const [c0, c1, l0, l1] = TOUR.shot, e = TOUR.e; cp.set(...c0).lerp(V.set(...c1), e); look.set(...l0).lerp(V.set(...l1), e); fov = 40; }
-  else if (G.mode === 'select') { const two = pick.length ? 1 : 0; look.lerp(V.set(-.25 * two, 1.12, 3.0), k(5)); cp.lerp(V.set(-.15 * two, 1.22, 6.9 + .2 * two), k(4)); fov = 42; }
+  else if (G.mode === 'select') { const sp = mode !== 'gang'; look.lerp(V.set(0, sp ? 1.24 : 1.26, 3.0), k(5)); cp.lerp(V.set(0, sp ? 1.32 : 1.32, sp ? 5.55 : 4.95), k(4)); fov = sp ? 40 : 38; }
   else if (G.mode === 'setup' || G.mode === 'gangs') { const t = performance.now() * .00022, a = Math.sin(t) * .5; look.lerp(V.set(-.8, 1.1, 3.6), k(3)); cp.lerp(V2.set(-.8 + Math.sin(a) * 4.4, 1.55, Math.min(3.6 + Math.cos(a) * 4.4, 7.4)), k(2.5)); fov = 42; }
   else if (G.mode === 'matchcard') { fov = 40; }
   else if (G.mode === 'intro' && CINE) {
@@ -412,29 +402,177 @@ function tourGo(i) { TOUR.i = i; TOUR.t = 0; const m = TOUR.order[Math.floor(i /
 function tourTick(dt) { TOUR.t += dt; const u = TOUR.t / TOUR.dur; TOUR.e = u * u * (3 - 2 * u); const c = $('#cine'); const mapEnd = TOUR.i % 2 === 1; c.style.opacity = mapEnd ? Math.max(0, Math.min(1, (TOUR.t - TOUR.dur + .6) / .6)) : Math.max(0, 1 - TOUR.t / .7); if (TOUR.t >= TOUR.dur) tourGo(TOUR.i + 1); }
 window.TOUR = TOUR; window.tourGo = i => tourGo(i);
 function tourEnd() { $('#cine').style.opacity = 0; TOUR.i = -1; if (TOUR.saved != null) { G.map = TOUR.saved; TOUR.saved = null; } }
-function toTitle() { brawlStop(); inRoom(false); $('#msgs').textContent = ''; G.on = false; G.mode = 'title'; G.f = null; G.P = G.H = G.PIN = null; G.slow = 1; pick = []; paused = false; $('#pause').className = ''; document.body.className = 'title'; tourStart(); }
-function toMenu() { brawlStop(); inRoom(false); $('#msgs').textContent = ''; G.on = false; G.mode = 'menu'; G.f = null; G.P = G.H = G.PIN = null; G.slow = 1; pick = []; paused = false; $('#pause').className = ''; document.body.className = 'menu'; tourStart(); }
+function toTitle() { brawlStop(); inRoom(false); $('#msgs').textContent = ''; G.on = false; G.mode = 'title'; G.f = null; G.P = G.H = null; G.slow = 1; pick = []; paused = false; $('#pause').className = ''; document.body.className = 'title'; tourStart(); }
+function toMenu() { brawlStop(); inRoom(false); $('#msgs').textContent = ''; G.on = false; G.mode = 'menu'; G.f = null; G.P = G.H = null; G.slow = 1; pick = []; paused = false; $('#pause').className = ''; document.body.className = 'menu'; tourStart(); }
 // the character select happens in the interrogation room: the suspect under the lamp, the first pick waiting by the mirror
 function inRoom(on) { ROOM.group.visible = on; if (!on) for (const n in BOARDS) BOARDS[n].visible = false; floor.visible = !on; if (on) { for (const k in MAPS) MAPS[k].scene.visible = false; barGrp.visible = false; S.fog = null; S.background = BG; hemi.intensity = .2; key.intensity = 0; rim.intensity = .45; $('#view').style.setProperty('--vig', 0); } else { rim.intensity = 1.3; if (G.map) setMap(G.map); } }
-const taken = n => pick.includes(n);
-const pickTitle = () => $('#pickT').textContent = mode === 'gang' ? 'WAR GANG: CHOOSE YOUR LEADER' : mode === '2p' ? `PLAYER ${pick.length + 1}, CHOOSE YOUR FIGHTER` : mode === 'cpu' ? `CHOOSE FIGHTER ${pick.length + 1}` : pick.length ? 'CHOOSE YOUR OPPONENT' : 'CHOOSE YOUR FIGHTER';
-const placeFirst = n => { const f = chars[n]; f.reset(-1.45, 1.75, .45); f.obj.visible = true; f.st = 'intro'; f.a.play('mugshot', { fade: .3 }); };
-function toSelect(keep) { brawlStop(); tourEnd(); $('#msgs').textContent = ''; G.on = false; G.mode = 'select'; G.f = null; G.P = G.H = G.PIN = null; G.slow = 1; pick = keep ? [keep] : []; document.body.className = 'select'; inRoom(true); NAMES.forEach(n => { const f = chars[n]; f.reset(0, 3.0, 0); f.obj.visible = false; f.st = 'intro'; f.tr.o.visible = false; }); if (keep) placeFirst(keep); G.sel = null; let i = G.selI ?? 0; while (taken(NAMES[(i + NAMES.length) % NAMES.length])) i++; select(i); pickTitle(); }
-function select(i) { const N = NAMES.length; i = (i + N) % N; const n = NAMES[i]; G.selI = i; G.cat = INFO[n].sex; catUI(); if (G.sel !== n) { const o = chars[G.sel]; if (o && !pick.includes(G.sel)) o.obj.visible = false; G.sel = n; const f = chars[n]; if (!pick.includes(n)) { f.reset(0, 3.0, 0); f.obj.visible = true; f.st = 'intro'; f.a.play('mugshot', { fade: .05 }); } } const f = INFO[n]; $('#card').style.setProperty('--c', hex(f.color)); const gg = gangOf(n); $('#card').innerHTML = `<em>${mode === 'gang' ? `GANG: ${gg.name}${gg.boss === n ? ' · BOSS' : ''}` : `CASE FILE #${String(i + 1).padStart(3, '0')}`}</em><small>${f.style}</small><h2>${n}</h2><p>${f.desc}</p><dl>${['Power', 'Toughness', 'Speed'].map((l, j) => `<dt>${l}</dt><dd><i style="width:${f.bars[j] * 20}%"></i></dd>`).join('')}</dl><div class=mv><span>SIGNATURE</span>${f.skill}</div><div class=mv><span>FINISHER</span>${f.ulti}</div>`; document.querySelectorAll('#grid button').forEach((b, j) => { b.classList.toggle('on', j === i); const k = pick.indexOf(NAMES[j]); b.disabled = k >= 0; b.dataset.p = k >= 0 ? (mode === '1p' || mode === 'gang' ? (k ? 'CPU' : 'YOU') : 'P' + (k + 1)) : ''; }); }
-// fighters are split into tabs (FEMALE / MALE): the arrows move inside the open tab, Q / E / Tab (or a click on the tab) switch it
+const isSplit = () => mode !== 'gang';
+const slotLbl = k => mode === '1p' ? (k ? 'CPU' : 'YOU') : mode === 'cpu' ? 'CPU ' + (k + 1) : 'P' + (k + 1);
+const pickTitle = () => $('#pickT').textContent = mode === 'gang' ? 'WAR GANG: CHOOSE YOUR LEADER' : `EDITING: ${slotLbl(G.slot || 0)}`;
+const taken = n => isSplit() ? pick[1 - (G.slot || 0)] === n : pick.includes(n);
+const placeSplit = () => {
+  NAMES.forEach(n => { const f = chars[n]; f.obj.visible = false; f.tr.o.visible = false; });
+  pick.forEach((n, k) => {
+    if (!n || !chars[n]) return;
+    const f = chars[n];
+    f.reset(k ? .55 : -.55, 3.0, k ? -.20 : .20);
+    f.obj.visible = true; f.st = 'intro';
+    if (!f.a.clip || f.a.clip.name !== 'mugshot') f.a.play('mugshot', { fade: .12 });
+  });
+};
+function slotUI() {
+  const P = PORT();
+  $('#sel').classList.toggle('split', isSplit());
+  if (!isSplit()) { $('#go').textContent = 'SELECT'; return; }
+  [0, 1].forEach(k => {
+    const n = pick[k], b = $('#sl' + k), f = n ? INFO[n] : null;
+    b.classList.toggle('on', !!SIDE.rdy[k]);
+    b.style.setProperty('--c', k ? '#e83b3b' : '#ffcf3c');
+    b.querySelector('small').textContent = slotLbl(k) + (SIDE.rdy[k] ? ' · READY' : '');
+    b.querySelector('b').textContent = n || '-';
+    const im = b.querySelector('img'); if (im && n && P[n]) im.src = P[n];
+  });
+  $('#go').textContent = 'CONTINUE';
+}
+function setSlot(k) {
+  if (!isSplit()) return;
+  G.slot = k ? 1 : 0;
+  const n = pick[G.slot];
+  snd.sfx('ui');
+  if (n) { G.selI = NAMES.indexOf(n); G.cat = INFO[n].sex; G.sel = n; }
+  catUI(); slotUI(); pickTitle(); updateCardAndGrid();
+}
+function updateCardAndGrid() {
+  const i = G.selI ?? 0, n = NAMES[i], f = INFO[n], gg = gangOf(n);
+  $('#card').style.setProperty('--c', hex(f.color));
+  $('#card').innerHTML = `${mode === 'gang' ? `<em>GANG: ${gg.name}${gg.boss === n ? ' · BOSS' : ''}</em>` : ''}<small>${f.style}</small><h2>${n}</h2><p>${f.desc}</p><dl>${['Power', 'Toughness', 'Speed'].map((l, j) => `<dt>${l}</dt><dd><i style="width:${f.bars[j] * 20}%"></i></dd>`).join('')}</dl><div class=mv><span>SIGNATURE</span>${f.skill}</div><div class=mv><span>FINISHER</span>${f.ulti}</div>`;
+  document.querySelectorAll('#grid button').forEach((b, j) => {
+    const nm = NAMES[j], k = pick.indexOf(nm);
+    b.classList.toggle('on', j === i);
+    b.disabled = isSplit() ? (k >= 0 && k !== (G.slot || 0)) : (k >= 0);
+    b.dataset.p = k >= 0 ? (mode === 'gang' ? 'YOU' : slotLbl(k)) : '';
+  });
+}
+function toSelect(keep) {
+  brawlStop(); tourEnd(); $('#msgs').textContent = ''; G.on = false; G.mode = 'select'; G.f = null; G.P = G.H = null; G.slow = 1;
+  document.body.className = 'select'; inRoom(true);
+  NAMES.forEach(n => { const f = chars[n]; f.reset(0, 3.0, 0); f.obj.visible = false; f.st = 'intro'; f.tr.o.visible = false; });
+  if (isSplit()) {
+    const a = keep && chars[keep] ? keep : (NAMES[G.selI ?? 0] || NAMES[0]);
+    const b = (pick[1] && pick[1] !== a && chars[pick[1]]) ? pick[1] : (NAMES.find(n => n !== a) || NAMES[0]);
+    pick = [a, b]; G.slot = 0; G.selI = NAMES.indexOf(a); G.sel = a; G.cat = INFO[a].sex;
+    clearTimeout(SIDE.go); SIDE.cur = [NAMES.indexOf(a), NAMES.indexOf(b)]; SIDE.cat = [INFO[a].sex, INFO[b].sex]; SIDE.rdy = [false, false];
+    placeSplit(); catUI(); sideUI(); pickTitle(); $('#hint').innerHTML = `<b>WASD</b> ${slotLbl(0)} <b>Q</b> female/male <b>J/Space</b> ready &nbsp; <b>&#8592;&#8594;&#8593;&#8595;</b> ${slotLbl(1)} <b>R-Shift</b> female/male <b>Enter</b> ready &nbsp; <b>Esc</b> back`;
+  } else {
+    pick = keep ? [keep] : []; G.slot = 0; G.sel = null;
+    let i = G.selI ?? 0; while (taken(NAMES[(i + NAMES.length) % NAMES.length])) i++;
+    $('#hint').innerHTML = HINT0; slotUI(); select(i); pickTitle();
+  }
+}
+function select(i) {
+  const N = NAMES.length; i = (i + N) % N; const n = NAMES[i];
+  if (isSplit()) {
+    if (pick[1 - (G.slot || 0)] === n) return;
+    G.selI = i; G.cat = INFO[n].sex; G.sel = n;
+    pick[G.slot || 0] = n;
+    placeSplit(); catUI(); slotUI(); updateCardAndGrid();
+    return;
+  }
+  G.selI = i; G.cat = INFO[n].sex; catUI();
+  if (G.sel !== n) { const o = chars[G.sel]; if (o && !pick.includes(G.sel)) o.obj.visible = false; G.sel = n; const f = chars[n]; if (!pick.includes(n)) { f.reset(0, 3.0, 0); f.obj.visible = true; f.st = 'intro'; f.a.play('mugshot', { fade: .05 }); } }
+  updateCardAndGrid();
+}
+// fighters are split into tabs (FEMALE / MALE): the arrows move inside the open tab, Q / E (or a click on the tab) switch it
 const inCat = c => NAMES.map((_, i) => i).filter(i => INFO[NAMES[i]].sex === c);
 function catUI() { document.querySelectorAll('#grid button').forEach(b => b.hidden = b.dataset.cat !== G.cat); document.querySelectorAll('#cats button').forEach(b => b.classList.toggle('on', b.dataset.c === G.cat)); }
 function setCat(c) { if (c === G.cat) return; const L = inCat(c); if (!L.length) return; G.cat = c; snd.sfx('ui'); select(L.find(i => !taken(NAMES[i])) ?? L[0]); }
 function step(d) { const L = inCat(G.cat); let j = Math.max(0, L.indexOf(G.selI)); for (let k = 0; k < L.length; k++) { j = ((j + d) % L.length + L.length) % L.length; if (!taken(NAMES[L[j]])) break; } snd.sfx('ui'); select(L[j]); }
-function confirm() { const n = G.sel; if (G.mode !== 'select' || taken(n)) return; pick.push(n); snd.sfx('grab'); chars[n].a.play('win', { fade: .2 }); select(G.selI); if (mode === 'gang') { setTimeout(() => { if (G.mode === 'select' && pick.length === 1) toGangs(); }, 900); return; } if (pick.length < 2) { pickTitle(); setTimeout(() => { if (G.mode !== 'select' || pick.length !== 1) return; placeFirst(n); G.sel = null; let i = G.selI; do i = (i + 1) % NAMES.length; while (pick.includes(NAMES[i])); select(i); }, 900); } else setTimeout(() => { if (G.mode === 'select' && pick.length === 2) toSetup(); }, 900); }
-function back() { snd.sfx('ui'); if (G.mode === 'gangs') return toSelect(); if (G.mode === 'setup') return toSelect(pick[0]); if (!pick.length) return toMenu(); const n = pick.pop(), j = NAMES.indexOf(n); if (pick.length) return toSelect(pick[0]); chars[n].obj.visible = false; G.sel = null; select(j); pickTitle(); }
+function confirm() {
+  if (G.mode !== 'select') return;
+  if (isSplit()) {
+    if (pick.length < 2 || !pick[0] || !pick[1] || pick[0] === pick[1]) return;
+    snd.sfx('grab'); chars[pick[0]].a.play('win', { fade: .2 }); chars[pick[1]].a.play('win', { fade: .2 });
+    setTimeout(() => { if (G.mode === 'select') toSetup(); }, 450);
+    return;
+  }
+  const n = G.sel; if (taken(n)) return; pick.push(n); snd.sfx('grab'); chars[n].a.play('win', { fade: .2 }); select(G.selI);
+  if (mode === 'gang') { setTimeout(() => { if (G.mode === 'select' && pick.length === 1) toGangs(); }, 900); }
+}
+// ---------------- 1v1 split select: both sides pick at the same time; when both are READY the match setup opens
+const SIDE = { cur: [0, 1], cat: ['F', 'F'], rdy: [false, false], go: 0 }; let HINT0 = '';
+const KEYL = ['J', 'Enter'];
+function sideBuild() {
+  const P = PORT(); HINT0 = $('#hint').innerHTML;
+  [0, 1].forEach(k => {
+    const s = document.createElement('div'); s.className = 'side'; s.id = 'side' + k;
+    s.innerHTML = '<div class="scard"></div><div class="scats"></div><div class="sgrid"></div><button class="srdy"></button>'; $('#sel').appendChild(s);
+    Object.entries(CATS).forEach(([c, l]) => { const b = document.createElement('button'); b.dataset.c = c; b.textContent = l; b.onclick = () => { snd.start(); sideCat(k, c); }; s.querySelector('.scats').appendChild(b); });
+    NAMES.forEach((n, i) => { const b = document.createElement('button'); b.innerHTML = `<img src="${P[n] || ''}" alt=""><span>${n}</span>`; b.dataset.cat = INFO[n].sex; b.onclick = () => { snd.start(); if (SIDE.cur[k] === i && !SIDE.rdy[k]) sideReady(k); else sideSel(k, i, true); }; s.querySelector('.sgrid').appendChild(b); });
+    s.querySelector('.srdy').onclick = () => { snd.start(); sideReady(k); };
+  });
+}
+function sideUI() {
+  [0, 1].forEach(k => {
+    const s = $('#side' + k), i = SIDE.cur[k], n = NAMES[i], f = INFO[n], other = pick[1 - k], r = SIDE.rdy[k];
+    s.classList.toggle('rdy', r);
+    s.querySelector('.scard').innerHTML = `<small>${f.style}</small><h2>${n}</h2><p>${f.desc}</p><dl>${['Power', 'Toughness', 'Speed'].map((l, j) => `<dt>${l}</dt><dd><i style="width:${f.bars[j] * 20}%"></i></dd>`).join('')}</dl><div class=mv><span>SIGNATURE</span>${f.skill}</div><div class=mv><span>FINISHER</span>${f.ulti}</div>`;
+    s.querySelectorAll('.scats button').forEach(b => b.classList.toggle('on', b.dataset.c === SIDE.cat[k]));
+    s.querySelectorAll('.sgrid button').forEach((b, j) => { const nm = NAMES[j]; b.hidden = b.dataset.cat !== SIDE.cat[k]; b.classList.toggle('on', j === i); b.disabled = nm === other; b.dataset.p = j === i ? slotLbl(k) : nm === other ? slotLbl(1 - k) : ''; });
+    s.querySelector('.srdy').innerHTML = r ? `READY &#10003;<i>${KEYL[k]}: CHANGE</i>` : `READY<i>${KEYL[k]}</i>`;
+  });
+  slotUI();
+}
+function sideSel(k, i, click) {
+  const n = NAMES[i]; if (n === pick[1 - k]) return;
+  if (SIDE.rdy[k]) { if (!click) return; SIDE.rdy[k] = false; clearTimeout(SIDE.go); }
+  const old = pick[k]; SIDE.cur[k] = i; SIDE.cat[k] = INFO[n].sex; pick[k] = n; snd.sfx('ui');
+  if (old !== n) { if (old && chars[old] && old !== pick[1 - k]) chars[old].obj.visible = false; const f = chars[n]; f.reset(k ? .55 : -.55, 3.0, k ? -.20 : .20); f.obj.visible = true; f.st = 'intro'; f.tr.o.visible = false; f.a.play('mugshot', { fade: .12 }); }
+  sideUI();
+}
+function sideStep(k, d) { if (SIDE.rdy[k]) return; const L = inCat(SIDE.cat[k]); let j = Math.max(0, L.indexOf(SIDE.cur[k])); for (let q = 0; q < L.length; q++) { j = ((j + d) % L.length + L.length) % L.length; if (NAMES[L[j]] !== pick[1 - k]) break; } sideSel(k, L[j]); }
+function sideCat(k, c) { if (SIDE.rdy[k] || c === SIDE.cat[k]) return; const L = inCat(c); if (!L.length) return; SIDE.cat[k] = c; snd.sfx('ui'); const i = L.find(i => NAMES[i] !== pick[1 - k]); if (i !== undefined) sideSel(k, i); else sideUI(); }
+function sideReady(k) {
+  if (G.mode !== 'select') return; SIDE.rdy[k] = !SIDE.rdy[k]; clearTimeout(SIDE.go);
+  const f = chars[pick[k]]; snd.sfx(SIDE.rdy[k] ? 'grab' : 'ui'); f.a.play(SIDE.rdy[k] ? 'win' : 'mugshot', { fade: .2 }); sideUI();
+  if (SIDE.rdy[0] && SIDE.rdy[1]) { snd.sfx('cheer'); SIDE.go = setTimeout(() => { if (G.mode === 'select' && SIDE.rdy[0] && SIDE.rdy[1]) toSetup(); }, 800); }
+}
+function sideCancel() { if (!SIDE.rdy[0] && !SIDE.rdy[1]) return false; clearTimeout(SIDE.go); [0, 1].forEach(k => { if (SIDE.rdy[k]) { SIDE.rdy[k] = false; chars[pick[k]].a.play('mugshot', { fade: .2 }); } }); snd.sfx('ui'); sideUI(); return true; }
+function back() { snd.sfx('ui'); if (G.mode === 'gangs') return toSelect(); if (G.mode === 'setup') return toSelect(pick[0]); return toMenu(); }
 // match setup: both fighters already standing in the chosen arena, the camera drifts round them
 const ARENA = { subway: ['Station', 'Subway platform. The trains do not stop for you.'], sewer: ['Sewer', 'Storm drain pit. Knee-high flood every 24 s.'], train: ['Train', 'Inside a moving car. Hold on when it brakes.'], snow: ['Rain', 'Night square, giant screens, a storm every 30 s.'], church: ['Church', 'Gothic skatepark. Lightning and loose boards.'], camp: ['Camp', 'Gang hideout in an old loft. The power cuts out every 28 s.'] };
-function setupUI() { const P = PORT(); pick.forEach((n, i) => { const e = $('#vs' + (i + 1)); e.style.setProperty('--c', hex(INFO[n].color)); e.querySelector('img').src = P[n] || ''; e.querySelector('b').textContent = n; e.querySelector('small').textContent = mode === '1p' ? (i ? 'CPU' : 'YOU') : mode === 'cpu' ? 'CPU ' + (i + 1) : 'PLAYER ' + (i + 1); }); $('#lvlBox').style.display = mode === '2p' ? 'none' : ''; const on = (id, v) => document.querySelectorAll(id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); on('#mode', mode); on('#arena', G.map); on('#lvl', level); }
-function toSetup() { G.mode = 'setup'; document.body.className = 'setup'; inRoom(false); const [a, b] = pick.map(n => chars[n]); NAMES.forEach(n => { chars[n].obj.visible = pick.includes(n); }); a.reset(-1.35, 3.6, Math.PI / 2); b.reset(1.35, 3.6, -Math.PI / 2); for (const f of [a, b]) { f.st = 'intro'; f.a.play('intro', { fade: .05 }); } setupUI(); snd.sfx('cheer'); }
+let STAGE_SEL = 'subway', STGS = null;
+const STG = () => STGS || (STGS = (() => { try { return JSON.parse($('#stages')?.textContent || '{}'); } catch { return {}; } })());
+const STAGE_KEYS = ['subway', 'sewer', 'train', 'snow', 'church', 'camp'];
+function stagePreview(v) {
+  STAGE_SEL = v;
+  const S = STG(), col = $('#stCollage'), hero = $('#stHero'), q = $('#stQ');
+  if (!col.childElementCount) {
+    STAGE_KEYS.forEach(k => { const d = document.createElement('div'); d.className = 'sl'; d.innerHTML = `<img src="${S[k] || ''}" alt="">`; col.appendChild(d); });
+    document.querySelectorAll('#arena button').forEach(b => { const k = b.dataset.v, im = b.querySelector('img'); if (im && S[k]) im.src = S[k]; });
+  }
+  const isRand = v === 'random';
+  col.style.display = isRand ? 'flex' : 'none';
+  q.style.display = isRand ? 'grid' : 'none';
+  hero.style.display = isRand ? 'none' : 'block';
+  if (!isRand && S[v]) hero.src = S[v];
+  $('#stTitle').textContent = isRand ? 'RANDOM' : (ARENA[v]?.[0] || v).toUpperCase();
+  $('#stDesc').textContent = isRand ? 'Picks one of the 6 New York battlegrounds at random.' : (ARENA[v]?.[1] || '');
+  document.querySelectorAll('#arena button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (!isRand && MAPS[v]) setMap(v);
+}
+function setupUI() {
+  const P = PORT();
+  pick.forEach((n, i) => { const e = $('#vs' + (i + 1)); e.style.setProperty('--c', i ? '#e83b3b' : '#ffcf3c'); e.querySelector('img').src = P[n] || ''; e.querySelector('b').textContent = n; e.querySelector('small').textContent = mode === '1p' ? (i ? 'CPU' : 'YOU') : mode === 'cpu' ? 'CPU ' + (i + 1) : 'PLAYER ' + (i + 1); });
+  $('#lvlBox').style.display = mode === '2p' ? 'none' : '';
+  const on = (id, v) => document.querySelectorAll(id + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
+  on('#mode', mode); on('#lvl', level);
+  stagePreview(STAGE_SEL || G.map || 'subway');
+}
+function toSetup() { G.mode = 'setup'; document.body.className = 'setup'; inRoom(false); const [a, b] = pick.map(n => chars[n]); NAMES.forEach(n => { chars[n].obj.visible = pick.includes(n); }); a.reset(-1.35, 3.6, Math.PI / 2); b.reset(1.35, 3.6, -Math.PI / 2); for (const f of [a, b]) { f.st = 'intro'; f.a.play('intro', { fade: .05 }); } STAGE_SEL = G.map || 'subway'; setupUI(); snd.sfx('cheer'); }
 let PORTS = null; const PORT = () => PORTS || (PORTS = (() => { try { return JSON.parse($('#portraits')?.textContent || '{}'); } catch { return {}; } })());
 function openMatchCard(kind) {
   const P = PORT(), lvlName = ['EASY', 'NORMAL', 'HARD'][level];
+  if (kind !== 'gang' && STAGE_SEL === 'random') { const rk = STAGE_KEYS[Math.floor(Math.random() * STAGE_KEYS.length)]; setMap(rk); }
   const mapKey = kind === 'gang' ? 'sewer' : G.map, [aName, aDesc] = ARENA[mapKey] || [mapKey, ''];
   if (kind === 'gang') {
     const mine = gangOf(pick[0]), r = G.rival;
@@ -500,7 +638,7 @@ function finishIntro() {
   snd.sfx('cheer');
 }
 function startMatch(withCine = false) { brawlStop(); $('#again').textContent = 'Rematch'; $('#back').textContent = 'Change fighters'; tourEnd(); inRoom(false); NAMES.forEach(n => { chars[n].obj.visible = true; }); rounds = [0, 0]; const f = pick.map(n => chars[n]); G.f = f; f.forEach(q => { q.mom = 0; }); ais = [mode === 'cpu' ? new AI(level) : null, mode === '2p' ? null : new AI(level)]; f.forEach((q, i) => { q.ai = ais[i]; }); const rest = NAMES.filter(n => !pick.includes(n)).map(n => chars[n]); G.crowd = rest; rest.forEach((q, i) => { const s = i % 2 ? 1 : -1, c = MAPS[G.map].crowd(i); q.reset(c[0], c[2], -s * Math.PI / 2); q.p.y = c[1]; q.st = 'intro'; q.a.play('watch', { fade: .01 }); q.tr.o.visible = false; }); const portraits = PORT(); ['#p1', '#p2'].forEach((s, i) => { $(s).style.setProperty('--c', hex(f[i].i.color)); $(s + ' h3').textContent = f[i].name; $(s + ' .sk').textContent = f[i].i.skill; const im = $(s + ' .face'); if (im && portraits[f[i].name]) im.src = portraits[f[i].name]; }); $('#help').style.display = mode === 'cpu' ? 'none' : ''; round(withCine); }
-function round(withCine = false) { $('#msgs').textContent = ''; G.mode = 'fight'; G.over = false; G.P = G.H = G.PIN = null; G.sl = null; G.slow = 1; G.time = 180; G.introT = 1.9; G.on = true; G.side = 0; document.body.className = 'fight'; $('#ult').className = ''; const [a, b] = G.f; a.reset(-1.35, 3.6, Math.PI / 2); b.reset(1.35, 3.6, -Math.PI / 2); for (const f of G.f) { f.hitWall = false; f.st = 'intro'; f.a.play('intro', { fade: .01 }); f.inp = {}; } cp.set(0, 1.6, 7.2); look.set(0, 1.1, 3.6); caz = 0; gloveOn(false); arms.reset(G.f, 3); if (withCine) startIntro('1v1', a, b); else { ui.msg('ROUND ' + (rounds[0] + rounds[1] + 1), '#fff', 1300, true); snd.sfx('cheer'); } }
+function round(withCine = false) { $('#msgs').textContent = ''; G.mode = 'fight'; G.over = false; G.P = G.H = null; G.sl = null; G.slow = 1; G.time = 180; G.introT = 1.9; G.on = true; G.side = 0; document.body.className = 'fight'; $('#ult').className = ''; const [a, b] = G.f; a.reset(-1.35, 3.6, Math.PI / 2); b.reset(1.35, 3.6, -Math.PI / 2); for (const f of G.f) { f.hitWall = false; f.st = 'intro'; f.a.play('intro', { fade: .01 }); f.inp = {}; } cp.set(0, 1.6, 7.2); look.set(0, 1.1, 3.6); caz = 0; gloveOn(false); arms.reset(G.f, 3); if (withCine) startIntro('1v1', a, b); else { ui.msg('ROUND ' + (rounds[0] + rounds[1] + 1), '#fff', 1300, true); snd.sfx('cheer'); } }
 function endRound() { const i = G.f.indexOf(G.winner); rounds[i]++; if (rounds[i] >= 2) { G.on = false; document.body.className = 'result'; $('#rName').textContent = G.winner.name; $('#rSub').textContent = mode === '1p' ? (i === 0 ? 'You win!' : 'You lose. Try again?') : 'Won ' + rounds[0] + ' - ' + rounds[1]; $('#result').style.setProperty('--c', hex(G.winner.i.color)); } else round(); }
 // ================================================================== TAWURAN: stage flow (the fighting itself is brawlTick + gang.js)
 function brawlStop() { if (!G.brawl) return; G.brawl.stop(); G.brawl = null; G.all = null; }
@@ -521,7 +659,7 @@ function gangsUI() {
 function brawlStart(withCine = false) {
   tourEnd(); inRoom(false); $('#msgs').textContent = ''; setMap('sewer'); NAMES.forEach(n => { chars[n].obj.visible = false; chars[n].tr.o.visible = false; chars[n].gangShown = null; }); G.crowd = [];
   G.brawl = brawl; brawl.start(G.rival, pick[0], level); G.all = brawl.all; arms.reset(brawl.all.filter(f => f.obj.visible), 7, 9); const pc = brawl.pc, boss = brawl.boss, mine = brawl.mine, r = brawl.rival; G.f = [pc, pc];
-  G.mode = 'fight'; G.over = false; G.P = G.H = G.PIN = null; G.sl = null; G.slow = 1; G.time = 0; G.introT = 2.6; G.on = true; G.side = 0; G.winner = null; paused = false; $('#pause').className = '';
+  G.mode = 'fight'; G.over = false; G.P = G.H = null; G.sl = null; G.slow = 1; G.time = 0; G.introT = 2.6; G.on = true; G.side = 0; G.winner = null; paused = false; $('#pause').className = '';
   document.body.className = 'fight gang'; $('#ult').className = ''; gloveOn(false); $('#help').style.display = ''; $('#gang .ta i').textContent = mine.name; $('#gang .te i').textContent = r.name;
   const P = PORT(); [pc, boss].forEach((f, i) => { const s = i ? '#p2' : '#p1'; $(s).style.setProperty('--c', hex(f.i.color)); $(s + ' h3').textContent = i ? f.name + ' · BOSS' : f.name; $(s + ' .sk').textContent = f.i.skill; const im = $(s + ' .face'); if (im && P[f.name]) im.src = P[f.name]; });
   cp.set(pc.p.x + 1.5, 2.4, 8); look.set(pc.p.x + 1.5, 1, 3.6); caz = 0;
@@ -536,7 +674,7 @@ function brawlOver() {
 function pause() { paused = !paused; $('#pause').className = paused ? 'on' : ''; }
 
 // ================================================================== main tick
-function hud() { const W = G.brawl, f = W ? [W.pc, W.boss] : G.f; if (W) { const [a, e] = W.counts(); $('#gang .ga').textContent = a; $('#gang .ge').textContent = e; } ['#p1', '#p2'].forEach((s, i) => { const q = f[i], e = $(s); e.querySelector('.hp').style.width = q.hp / q.maxhp * 100 + '%'; e.querySelector('.gh').style.width = q.ghost / q.maxhp * 100 + '%'; e.querySelector('.rc').style.width = (q.hp + (q.hpr || 0)) / q.maxhp * 100 + '%'; e.querySelector('.mo').style.width = q.mom + '%'; e.classList.toggle('hot', q.mom >= 100); e.querySelector('.sk').style.setProperty('--k', clamp(q.cd / 7, 0, 1)); e.querySelector('.rd').textContent = '●'.repeat(rounds[i]) + '○'.repeat(2 - rounds[i]); const c = e.querySelector('.cb'); c.textContent = q.combo > 1 ? q.combo + ' HIT' : ''; }); $('#time').textContent = W ? 'WAR GANG' : Math.ceil(G.time); }
+function hud() { const W = G.brawl, f = W ? [W.pc, W.boss] : G.f; if (W) { const [a, e] = W.counts(); $('#gang .ga').textContent = a; $('#gang .ge').textContent = e; } ['#p1', '#p2'].forEach((s, i) => { const q = f[i], e = $(s); e.querySelector('.hp').style.width = q.hp / q.maxhp * 100 + '%'; e.querySelector('.gh').style.width = q.ghost / q.maxhp * 100 + '%'; e.querySelector('.rc').style.width = (q.hp + (q.hpr || 0)) / q.maxhp * 100 + '%'; e.querySelector('.mo').style.width = q.mom + '%'; e.classList.toggle('hot', q.mom >= 100); e.querySelector('.sk').style.setProperty('--k', clamp(q.cd / 7, 0, 1)); e.querySelector('.rd').textContent = '●'.repeat(rounds[i]) + '○'.repeat(2 - rounds[i]); const c = e.querySelector('.cb'); c.textContent = q.combo > 1 ? q.combo + ' HIT' : ''; e.classList.toggle('danger', !!q.danger); const m = e.querySelector('.dm'); m.textContent = ''; m.classList.remove('big'); }); $('#time').textContent = W ? 'WAR GANG' : Math.ceil(G.time); }
 function brawlTick(dt, rt) {   // TAWURAN: the 1v1 tick below, for everyone on the field
   const W = G.brawl, pc = W.pc, all = W.all.filter(f => f.obj.visible);
   if (G.introT > 0) { G.introT -= dt; if (G.introT <= 0) { for (const f of all) if (f.st === 'intro') f.free(.2); ui.msg('WAR GANG!', '#ffcf3c', 900, true); snd.sfx('bell'); } }
@@ -544,7 +682,7 @@ function brawlTick(dt, rt) {   // TAWURAN: the 1v1 tick below, for everyone on t
   const live = G.introT <= 0 && !G.over, inp = live ? human(0) : {}; if (live && hit.has('Tab')) W.cycle();
   W.think(dt, inp, live);
   for (const f of all) { const i = f.pc ? inp : f.nin; if (f.st === 'pair' && dt > 0 && f.pc) G.pairInput(f, i); if (f.st !== 'pair' && !f.ko && dt > 0) { G.quiet = !W.loud(f); f.control(i, W.look(f), G, dt); } else if (dt === 0 && f.pc && live) { const k = BTN.find(k => inp[k]); if (k) f.buf = { k, t: .26 }; } } G.quiet = false; hit.clear();
-  const n = Math.max(1, Math.ceil(dt / .017)); for (let s = 0; s < n; s++) { for (const f of all) { if (!f.obj.visible) continue; G.quiet = !W.loud(f); f.update(dt / n, W.look(f), G); } G.quiet = false; G.holdStep(dt / n); G.pairStep(dt / n); G.pinStep(dt / n); }
+  const n = Math.max(1, Math.ceil(dt / .017)); for (let s = 0; s < n; s++) { for (const f of all) { if (!f.obj.visible) continue; G.quiet = !W.loud(f); f.update(dt / n, W.look(f), G); } G.quiet = false; G.holdStep(dt / n); G.pairStep(dt / n); }
   const push = train.push ? train.push() : 0; if (push && live && !G.P) for (const f of all) if (f.p.y < .05 && !['air', 'track', 'held', 'pair', 'down', 'hit'].includes(f.st)) f.slide(push * dt, 0);
   arms.tick(dt, rt, all); W.separate(); G.f[1] = pc.tg && pc.tg.obj.visible && pc.dist(pc.tg) < 6.5 ? pc.tg : pc;   // the camera frames you and whoever you are locked on
   for (const f of all) { if (!f.obj.visible) continue; f.hot = f.mom >= 100 || (G.P?.kind === 'ulti' && G.P.a === f); if (f.hot && Math.random() < rt * 46) { const b = f.obj.getObjectByName(['Hand_L', 'Hand_R', 'Foot_L', 'Foot_R', 'Chest'][Math.floor(Math.random() * 5)]); b.getWorldPosition(V); fx.ember(V, f.i.color === 0x5d8dff ? 0x70a0ff : f.i.color); } f.present(fx, Math.max(dt, .0001)); }
@@ -585,7 +723,7 @@ function tick(rt) {
     const P = G.P; if (P?.pre > 0) { P.pre -= rt; dt *= .05; if (P.pre <= 0) { snd.sfx('whooshBig'); P.snap = true; $('#ult').className = 'on out'; } }
     const live = G.introT <= 0 && !G.over; G.f.forEach((f, i) => { const o = G.f[1 - i], inp = !live ? {} : ais[i] ? ais[i].think(f, o, G, dt) : human(ais[0] ? 1 : i); if (f.st === 'pair' && dt > 0 && !ais[i]) G.pairInput(f, inp); if (f.st !== 'pair' && !f.ko && dt > 0) f.control(inp, o, G, dt); else if (dt === 0 && !ais[i] && live) { const k = BTN.find(k => inp[k]); if (k) f.buf = { k, t: .26 }; } }); hit.clear();
     if (live && !G.P) { G.time -= dt; if (G.time <= 0) { G.over = true; G.overT = 0; G.winner = a.hp / a.maxhp >= b.hp / b.maxhp ? a : b; ui.msg('TIME UP', '#fff', 1600, true); } }
-    const n = Math.max(1, Math.ceil(dt / .017)); for (let i = 0; i < n; i++) { a.update(dt / n, b, G); b.update(dt / n, a, G); G.holdStep(dt / n); G.pairStep(dt / n); G.pinStep(dt / n); }
+    const n = Math.max(1, Math.ceil(dt / .017)); for (let i = 0; i < n; i++) { a.update(dt / n, b, G); b.update(dt / n, a, G); G.holdStep(dt / n); G.pairStep(dt / n); }
     arms.tick(dt, rt, G.f); (crowd ||= new Crowd({ npcs, G, sfx })).tick(dt, G.f); const push = train.push ? train.push() : 0; if (push && live && !G.P) for (const f of G.f) if (f.p.y < .05 && !['air', 'track', 'held', 'pair', 'down', 'hit'].includes(f.st)) f.slide(push * dt, 0);   // train inertia / blizzard wind
     if (!G.P && !G.H) { const d = a.dist(b), s = f => !['down', 'air', 'track', 'climb', 'getup'].includes(f.st); if (d < .58 && s(a) && s(b)) { const u = (.58 - d) / 2, g = a.ang(b); a.slide(-Math.sin(g) * u, -Math.cos(g) * u); b.slide(Math.sin(g) * u, Math.cos(g) * u); } }
     for (const f of G.f) { f.hot = f.mom >= 100 || (G.P?.kind === 'ulti' && G.P.a === f); if (f.hot && Math.random() < rt * 46) { const b = f.obj.getObjectByName(['Hand_L', 'Hand_R', 'Foot_L', 'Foot_R', 'Chest'][Math.floor(Math.random() * 5)]); b.getWorldPosition(V); fx.ember(V, f.i.color === 0x5d8dff ? 0x70a0ff : f.i.color); } f.present(fx, Math.max(dt, .0001)); }
@@ -596,9 +734,13 @@ function tick(rt) {
   } else if (G.mode === 'menu') { tourTick(rt); key.target.position.set(0, 0, 3); if (hit.has('Enter') || hit.has('Space')) { snd.start(); snd.sfx('ui'); toSelect(); } hit.clear(); snd.music(false);
   } else if (G.mode === 'select' || G.mode === 'setup' || G.mode === 'gangs') { for (const n of NAMES) { const f = chars[n]; if (!f.obj.visible) continue; f.a.update(rt); if (f.a.done && f.a.clip.name === 'intro') f.a.locomotion(.3); if (G.mode === 'select' && f.a.done && f.a.clip.name === 'win') f.a.play('mugshot', { fade: .3 }); f.a.apply(); f.obj.position.copy(f.p); f.obj.rotation.y = f.yaw; if (f.cigB) { f.obj.updateMatrixWorld(true); f.smokeFx(fx, rt); } }
     for (const n in BOARDS) BOARDS[n].visible = false; if (G.mode === 'select') for (const n of NAMES) if (chars[n].obj.visible) holdBoard(n);
-    if (G.mode === 'select') { ROOM.update(rt); key.target.position.set(0, 0, 3); const H = c => hit.has(c); if (H('ArrowRight') || H('KeyD')) step(1); if (H('ArrowLeft') || H('KeyA')) step(-1); if (H('ArrowDown') || H('KeyS')) step(5); if (H('ArrowUp') || H('KeyW')) step(-5); if (H('Tab') || H('KeyQ') || H('KeyE')) setCat(G.cat === 'F' ? 'M' : 'F'); if (H('Enter') || H('KeyJ') || H('Space')) confirm(); if (H('Escape') || H('Backspace')) back(); }
+    if (G.mode === 'select' && isSplit()) { ROOM.update(rt); key.target.position.set(0, 0, 3); const H = c => hit.has(c);   // left side: WASD / Q / J Space F, right side: arrows / R-Shift Num3 / Enter Num1
+      if (H('KeyD')) sideStep(0, 1); if (H('KeyA')) sideStep(0, -1); if (H('KeyS')) sideStep(0, 5); if (H('KeyW')) sideStep(0, -5); if (H('KeyQ')) sideCat(0, SIDE.cat[0] === 'F' ? 'M' : 'F'); if (H('KeyJ') || H('Space') || H('KeyF')) sideReady(0);
+      if (H('ArrowRight')) sideStep(1, 1); if (H('ArrowLeft')) sideStep(1, -1); if (H('ArrowDown')) sideStep(1, 5); if (H('ArrowUp')) sideStep(1, -5); if (H('ShiftRight') || H('Numpad3')) sideCat(1, SIDE.cat[1] === 'F' ? 'M' : 'F'); if (H('Enter') || H('NumpadEnter') || H('Numpad1')) sideReady(1);
+      if ((H('Escape') || H('Backspace')) && !sideCancel()) back(); }
+    else if (G.mode === 'select') { ROOM.update(rt); key.target.position.set(0, 0, 3); const H = c => hit.has(c); if (H('ArrowRight') || H('KeyD')) step(1); if (H('ArrowLeft') || H('KeyA')) step(-1); if (H('ArrowDown') || H('KeyS')) step(5); if (H('ArrowUp') || H('KeyW')) step(-5); if (H('Tab')) { if (isSplit()) setSlot(1 - (G.slot || 0)); else setCat(G.cat === 'F' ? 'M' : 'F'); } if (H('KeyQ') || H('KeyE')) setCat(G.cat === 'F' ? 'M' : 'F'); if (H('Enter') || H('KeyJ') || H('Space')) confirm(); if (H('Escape') || H('Backspace')) back(); }
     else if (G.mode === 'gangs') { key.target.position.set(0, 0, 3.6); const H = c => hit.has(c), L = GANGS.filter(g => g !== gangOf(pick[0])), i = L.indexOf(G.rival); if (H('ArrowDown') || H('KeyS') || H('ArrowUp') || H('KeyW')) { snd.sfx('ui'); G.rival = L[(i + (H('ArrowUp') || H('KeyW') ? L.length - 1 : 1)) % L.length]; gangsUI(); } if (H('ArrowRight') || H('KeyD')) { level = Math.min(2, level + 1); gangsUI(); } if (H('ArrowLeft') || H('KeyA')) { level = Math.max(0, level - 1); gangsUI(); } if (H('Enter') || H('Space')) { snd.sfx('ui'); openMatchCard('gang'); } if (H('Escape') || H('Backspace')) back(); }
-    else { key.target.position.set(0, 0, 3.6); const H = c => hit.has(c), cyc = (id, d) => { const b = [...document.querySelectorAll(id + ' button')], i = b.findIndex(q => q.classList.contains('on')); b[(i + d + b.length) % b.length].click(); }; if (H('ArrowDown') || H('KeyS')) cyc('#arena', 1); if (H('ArrowUp') || H('KeyW')) cyc('#arena', -1); if (mode !== '2p') { if (H('ArrowRight') || H('KeyD')) cyc('#lvl', 1); if (H('ArrowLeft') || H('KeyA')) cyc('#lvl', -1); } if (H('Enter') || H('Space')) { snd.sfx('ui'); openMatchCard('1v1'); } if (H('Escape') || H('Backspace')) back(); }
+    else { key.target.position.set(0, 0, 3.6); const H = c => hit.has(c), cyc = (id, d) => { const b = [...document.querySelectorAll(id + ' button')], i = b.findIndex(q => q.classList.contains('on')); b[(i + d + b.length) % b.length].click(); }; if (H('ArrowRight') || H('KeyD')) cyc('#arena', 1); if (H('ArrowLeft') || H('KeyA')) cyc('#arena', -1); if (mode !== '2p') { if (H('ArrowUp') || H('KeyW')) cyc('#lvl', 1); if (H('ArrowDown') || H('KeyS')) cyc('#lvl', -1); } if (H('Enter') || H('Space')) { snd.sfx('ui'); openMatchCard('1v1'); } if (H('Escape') || H('Backspace')) back(); }
     hit.clear(); snd.music(false); }
   key.position.copy(key.target.position).add(V.set(1.6, 7, 2.6)); const dim = G.P?.kind === 'ulti' ? .34 : 1; sizeF += (dim - sizeF) * Math.min(1, rt * 7); for (const m of dimMats) m.m.color.copy(m.c).multiplyScalar(sizeF * (train.dim ?? 1) * (MAPS[G.map]?.lit ?? 1)); fx.update(Math.max(dt, rt * .12)); camera(dt, rt); const lp = lamps[G.map]; if (lp) lp.tick(rt, sizeF * Math.min(1, train.dim ?? 1)); if (hl) { const [p, q] = G.f || []; hl.tick(rt, G.on && !!LIT[G.map] && G.mode !== 'select', look, p && q && !G.brawl ? p.p.distanceTo(q.p) : 3, G.map === 'church' ? .05 : .02); } if (ps) ps.tick(rt, spotList(), G.on && G.mode !== 'select', sizeF, G.map === 'church' ? .055 : .025);
 }
@@ -630,8 +772,8 @@ window.VIEW = (p, t) => { cam.position.set(...p); cam.lookAt(...t); cam.updateMa
     const o = skClone(nm[k].scene); o.position.set(x, y, z); MAPS[m].scene.add(o); const a = new Animator(o, nclips[k]), base = kind === 'c' ? (i % 3 === 1 ? 'cheer2' : 'cheer') : (i % 2 ? 'pocket2' : 'pocket');
     const off = Math.random() * 3; a.play(base, { at: off }); const c = { o, a, kind, base, off, map: m, hot: i % 2 === 0, sp: .9 + Math.random() * .2, yaw: Math.atan2(-x, 3.6 - z) }; o.rotation.y = c.yaw; npcs.push(c);
   });
-  bar(1); $('#load').remove(); NAMES.forEach((n, i) => { const b = document.createElement('button'); b.innerHTML = `<img src="${PORT()[n] || ''}" alt=""><span>${n}</span>`; b.dataset.cat = INFO[n].sex; b.onclick = () => { snd.start(); if (G.selI === i) confirm(); else { snd.sfx('ui'); select(i); } }; $('#grid').appendChild(b); }); Object.entries(CATS).forEach(([c, l]) => { const b = document.createElement('button'); b.dataset.c = c; b.textContent = l; b.onclick = () => { snd.start(); setCat(c); }; $('#cats').appendChild(b); }); catUI();
+  bar(1); $('#load').remove(); NAMES.forEach((n, i) => { const b = document.createElement('button'); b.innerHTML = `<img src="${PORT()[n] || ''}" alt=""><span>${n}</span>`; b.dataset.cat = INFO[n].sex; b.onclick = () => { snd.start(); if (!isSplit() && G.selI === i) confirm(); else { snd.sfx('ui'); select(i); } }; $('#grid').appendChild(b); }); Object.entries(CATS).forEach(([c, l]) => { const b = document.createElement('button'); b.dataset.c = c; b.textContent = l; b.onclick = () => { snd.start(); setCat(c); }; $('#cats').appendChild(b); }); catUI(); sideBuild();
   const startFromTitle = () => { snd.start(); snd.sfx('ui'); toMenu(); }; $('#title').onclick = startFromTitle; $('#tStart').onclick = e => { e.stopPropagation(); startFromTitle(); };
-  const seg = (id, set) => document.querySelectorAll(id + ' button').forEach(b => b.onclick = () => { snd.start(); snd.sfx('ui'); document.querySelectorAll(id + ' button').forEach(q => q.classList.toggle('on', q === b)); set(b.dataset.v); }); seg('#mode', v => { mode = v; setupUI(); }); seg('#arena', v => setMap(v)); seg('#lvl', v => { level = +v; }); $('#mPlay').onclick = () => { snd.start(); snd.sfx('ui'); mode = '1p'; document.querySelectorAll('#mode button').forEach(q => q.classList.toggle('on', q.dataset.v === '1p')); toSelect(); }; $('#m2p').onclick = () => { snd.start(); snd.sfx('ui'); mode = '2p'; document.querySelectorAll('#mode button').forEach(q => q.classList.toggle('on', q.dataset.v === '2p')); toSelect(); }; $('#mCtrl').onclick = () => { snd.start(); snd.sfx('ui'); pause(); }; $('#go').onclick = () => { snd.start(); confirm(); }; $('#selBack').onclick = () => { snd.start(); back(); }; $('#fight').onclick = () => { snd.start(); snd.sfx('ui'); openMatchCard('1v1'); }; $('#sBack').onclick = () => { snd.start(); back(); }; $('#again').onclick = () => { snd.sfx('ui'); if (G.brawl) brawlStart(); else startMatch(); }; $('#gFight').onclick = () => { snd.start(); snd.sfx('ui'); openMatchCard('gang'); }; $('#matchcard').onclick = () => { if (G.mode === 'matchcard') { snd.sfx('ui'); finishMatchCard(); } }; $('#introbar').onclick = () => { if (G.mode === 'intro') finishIntro(); }; $('#gBack').onclick = () => { snd.start(); back(); }; document.querySelectorAll('#glvl button').forEach(b => b.onclick = () => { snd.start(); snd.sfx('ui'); level = +b.dataset.v; gangsUI(); }); $('#mGang').onclick = () => { snd.start(); snd.sfx('ui'); mode = 'gang'; toSelect(); }; $('#back').onclick = () => { if (G.brawl) { brawlStop(); toGangs(); } else toSelect(); }; $('#resume').onclick = pause; $('#quit').onclick = () => { pause(); toMenu(); }; addEventListener('keydown', () => snd.start(), { once: true }); addEventListener('pointerdown', () => snd.start(), { once: true });
+  const seg = (id, set) => document.querySelectorAll(id + ' button').forEach(b => b.onclick = () => { snd.start(); snd.sfx('ui'); document.querySelectorAll(id + ' button').forEach(q => q.classList.toggle('on', q === b)); set(b.dataset.v); }); seg('#mode', v => { mode = v; setupUI(); }); seg('#arena', v => stagePreview(v)); seg('#lvl', v => { level = +v; }); $('#mPlay').onclick = () => { snd.start(); snd.sfx('ui'); mode = '1p'; document.querySelectorAll('#mode button').forEach(q => q.classList.toggle('on', q.dataset.v === '1p')); toSelect(); }; $('#m2p').onclick = () => { snd.start(); snd.sfx('ui'); mode = '2p'; document.querySelectorAll('#mode button').forEach(q => q.classList.toggle('on', q.dataset.v === '2p')); toSelect(); }; $('#mCtrl').onclick = () => { snd.start(); snd.sfx('ui'); pause(); }; $('#go').onclick = () => { snd.start(); confirm(); }; $('#selBack').onclick = () => { snd.start(); back(); }; $('#fight').onclick = () => { snd.start(); snd.sfx('ui'); openMatchCard('1v1'); }; $('#sl0').onclick = () => { snd.start(); sideReady(0); }; $('#sl1').onclick = () => { snd.start(); sideReady(1); }; $('#sBack').onclick = () => { snd.start(); back(); }; $('#again').onclick = () => { snd.sfx('ui'); if (G.brawl) brawlStart(); else startMatch(); }; $('#gFight').onclick = () => { snd.start(); snd.sfx('ui'); openMatchCard('gang'); }; $('#matchcard').onclick = () => { if (G.mode === 'matchcard') { snd.sfx('ui'); finishMatchCard(); } }; $('#introbar').onclick = () => { if (G.mode === 'intro') finishIntro(); }; $('#gBack').onclick = () => { snd.start(); back(); }; document.querySelectorAll('#glvl button').forEach(b => b.onclick = () => { snd.start(); snd.sfx('ui'); level = +b.dataset.v; gangsUI(); }); $('#mGang').onclick = () => { snd.start(); snd.sfx('ui'); mode = 'gang'; toSelect(); }; $('#back').onclick = () => { if (G.brawl) { brawlStop(); toGangs(); } else toSelect(); }; $('#resume').onclick = pause; $('#quit').onclick = () => { pause(); toMenu(); }; addEventListener('keydown', () => snd.start(), { once: true }); addEventListener('pointerdown', () => snd.start(), { once: true });
   toTitle(); window.READY = true; requestAnimationFrame(loop);
 })().catch(e => { $('#load').innerHTML = 'Failed to load: ' + e.message; console.error(e); });

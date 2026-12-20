@@ -210,6 +210,55 @@ def common(st, who):
     C['pickup'] = dict(keys=[(0, st), (.22, pk), (.30, P(pk, rg=1.)), (.62, st)], hits=[hit(.27, 0, .01, 'pickup', 'grab', 0)], cancel=.5)
     return C
 
+# ------------------------------------------------------------------ shared basic attacks (every fighter, for now)
+def basics(st):
+    """light string, heavy and running attack, the same for the whole cast. Authored here from scratch;
+    the feel (snap kick off the lead leg, skip-in roundhouse, spinning heel kick, flying side kick) was studied from
+    martial-arts reference footage, no recorded motion is used. The string the game plays: light1 -> light2 -> light4."""
+    Z = (0, 0, 0, 0); C = {}
+    # light1  Snap Jab: lead hand straight out on a shuffle step, snapped straight back
+    b = P(st, hip=(.01, .84, .11), hr=(-46, 6, 0), sp=(-12, 5, 0), hd=(0, -4, 0), lh=W(.0, 1.40, .64), le=(.7, -.8, 0), lt=85., lg=1., rh=(-.07, .12, .18), lf=(.10, 0, .32), rfr=(-40, 22))
+    C['light1'] = dict(keys=[(0, st), (.05, add(st, hip=(0, -.02, -.02), hr=(6, 0, 0), lh=(0, -.01, -.04))), (.12, b),
+                             (.19, P(st, hip=(0, .85, .07), hr=(-30, 6, 0), lh=(.12, .06, .26), lf=(.10, 0, .26))), (.40, st)],
+                       hits=[hit(.12, 4, 1.02, 'head', 'punch', .12)], cancel=.22, root=[Z, (.12, 0, .16, 0), (.40, 0, .20, 0)])
+    # light2  Lead Snap Kick: the front knee comes up and the shin whips into the ribs, the back foot pivots
+    ch2 = P(st, hip=(-.02, .88, .0), hr=(-20, 2, 0), sp=(10, 2, 0), lf=(.06, .42, .20), lfr=(-30, 40), lk_=(.8, .5, .4), rf=(-.10, 0, -.12), rfr=(-70, 10), lh=(.10, .08, .20), rh=(-.08, .12, .20))
+    k2 = P(st, hip=(-.05, .88, .06), hr=(-72, 2, 28), sp=(30, 4, -14), lf=(-.02, 1.00, .66), lfr=(-84, 48), lk_=(.9, .8, .2), rf=(-.08, 0, -.10), rfr=(-104, 14), lh=(.26, -.16, .02), rh=(-.06, .12, .18))
+    C['light2'] = dict(keys=[(0, st), (.10, ch2), (.18, k2), (.27, P(ch2, hip=(-.02, .87, .03), hr=(-30, 2, 8), sp=(14, 2, 0), lf=(.08, .40, .24))), (.55, st)],
+                       hits=[hit(.18, 6, 1.15, 'body', 'kick', .2)], cancel=.34, root=[Z, (.18, 0, .12, 0)])
+    # light3  Straight Right (spare: the game's string skips it for now)
+    C['light3'] = dict(keys=[(0, st), (.07, add(st, hr=(-10, 0, 0), sp=(-6, 0, 0), rh=(-.02, -.02, -.05), hip=(0, -.015, -.02))),
+                             (.15, P(st, hip=(.02, .84, .13), hr=(30, 8, 0), sp=(20, 6, -3), rh=W(.02, 1.38, .68), re=(-.7, -.8, 0), rt=85., rg=1., lh=(.08, .10, .14), lf=(.11, 0, .28), rfr=(-6, 46))),
+                             (.22, P(st, hip=(.01, .85, .09), hr=(12, 6, 0), rh=(-.06, .10, .28), lf=(.11, 0, .24), rfr=(-20, 30))), (.46, st)],
+                       hits=[hit(.15, 5, 1.06, 'headL', 'punch', .15)], cancel=.27, root=[Z, (.15, 0, .14, 0)])
+    # light4  Skip Roundhouse: a hop forward, the back leg chambers and swings through head height, the finisher of the string
+    k4 = P(st, hip=(.05, .91, .12), hr=(82, 2, -32), sp=(-36, 4, 14), hd=(0, 0, 0), lf=(.08, 0, .24), lfr=(108, 14), rf=(.04, 1.40, .74), rfr=(86, 50), rk_=(-.9, .9, .2), lh=(.08, .12, .20), rh=(-.30, -.16, .0))
+    C['light4'] = dict(keys=[(0, st),
+                             (.12, P(st, hip=(.02, .93, .04), hr=(10, 4, 0), sp=(-6, 4, 0), lf=(.08, .10, .24), lfr=(20, 10), rf=(-.10, .04, -.04), rfr=(-20, 30), lh=(.10, .10, .20), rh=(-.10, .12, .18))),
+                             (.22, P(st, hip=(.04, .90, .06), hr=(30, 4, -8), sp=(-16, 4, 4), lf=(.08, 0, .24), lfr=(60, 10), rf=(-.20, .55, .14), rfr=(40, 44), rk_=(-.9, .6, .3), lh=(.10, .10, .20), rh=(-.12, .06, .18))),
+                             (.32, k4),
+                             (.42, P(k4, hr=(110, 2, -24), sp=(-40, 4, 10), lfr=(130, 14), rf=(.34, 1.10, .50), rfr=(110, 40), rk_=(-.8, .8, .2))),
+                             (.58, P(st, hip=(.02, .86, .10), hr=(20, 4, 0), sp=(-8, 4, 0), lf=(.10, 0, .24), lfr=(30, 4), rf=(-.12, .30, .06), rfr=(0, 30), rk_=(-.6, .6, .4))), (.90, st)],
+                       hits=[hit(.32, 11, 1.2, 'spinout', 'kick', .35)], cancel=.66, root=[Z, (.12, 0, .22, 0), (.32, 0, .32, 0)])
+    # heavy  Spinning Heel Kick: the root turns a full circle (right shoulder away first), the heel sweeps through as the face comes round
+    kh = P(st, hip=(.04, .91, .06), hr=(70, 2, -30), sp=(-30, 4, 14), lf=(.02, 0, .02), lfr=(100, 14), rf=(.12, 1.32, .74), rfr=(90, 30), rk_=(-.9, .9, .2), lh=(.10, .10, .18), rh=(-.30, -.10, .0))
+    C['heavy'] = dict(keys=[(0, st),
+                            (.14, P(st, hip=(0, .84, .0), hr=(-30, 6, 0), sp=(-20, 4, 0), lf=(.04, 0, .06), lfr=(-20, 0), rf=(-.12, 0, -.16), lh=(.12, .10, .20), rh=(-.06, .10, .18))),
+                            (.30, P(st, hip=(0, .88, 0), hr=(0, 10, 0), sp=(0, 10, 0), lf=(.02, 0, .02), lfr=(0, 10), rf=(-.14, .20, -.10), rfr=(0, 30), lh=(.14, .10, .18), rh=(-.14, .10, .18))),
+                            (.38, P(st, hip=(.02, .90, 0), hr=(30, 4, -10), sp=(-10, 4, 4), lf=(.02, 0, .02), lfr=(30, 14), rf=(-.10, .70, .30), rfr=(40, 44), rk_=(-.9, .6, .3))),
+                            (.46, kh), (.56, P(kh, rf=(-.36, 1.05, .44), hr=(40, 2, -24))),
+                            (.74, P(st, hip=(0, .84, .06), hr=(-20, 6, 0), lf=(.08, 0, .18), rf=(-.12, 0, -.16))), (1.02, st)],
+                      hits=[hit(.46, 15, 1.3, 'knockdown', 'kick', .5)], cancel=.86,
+                      root=[Z, (.14, 0, .02, 8), (.30, 0, .12, -180), (.38, 0, .22, -265), (.46, 0, .30, -350), (.56, 0, .34, -385), (.74, 0, .36, -360), (1.02, 0, .36, -360)])
+    # runAtk  Flying Side Kick: off the run, both feet leave the floor, the right heel drives straight through
+    C['runAtk'] = dict(keys=[(0, st),
+                             (.12, P(st, hip=(0, .80, .04), hr=(20, 8, 0), sp=(-6, 8, 0), lf=(.08, 0, .20), rf=(-.10, .10, -.20), rfr=(-20, 30), lh=(.14, .04, .20), rh=(-.10, .08, .20))),
+                             (.24, P(st, hip=(0, 1.14, .06), hr=(70, 4, 0), sp=(-20, 4, 0), lf=(.06, .62, .08), lfr=(70, 30), lk_=(.5, .6, .6), rf=(-.04, .86, .30), rfr=(80, 10), rk_=(-.6, .6, 0), lh=(.10, .10, .18), rh=(-.08, .06, .16))),
+                             (.34, P(st, hip=(0, 1.14, .10), hr=(100, 2, -30), sp=(-40, 2, 16), lf=(.06, .66, .0), lfr=(100, 30), lk_=(.5, .6, .6), rf=(.0, 1.14, .92), rfr=(98, -12), rk_=(-.8, .4, 0), lh=(.06, .12, .16), rh=(-.26, -.12, .02))),
+                             (.50, P(st, hip=(0, .78, .12), hr=(40, 6, 0), sp=(-10, 6, 0), lf=(.10, 0, .22), rf=(-.12, 0, -.14), lh=(.12, .06, .20), rh=(-.10, .08, .18))), (.88, st)],
+                       hits=[hit(.34, 14, 1.35, 'launch', 'kick', .45)], cancel=.78, root=[Z, (.12, 0, .25, 0), (.34, 0, 1.15, 0), (.50, 0, 1.40, 0)])
+    return C
+
 # ------------------------------------------------------------------ what makes every fighter different
 def uniq(who, st):
     S = strikes(st); C = {}; Z = (0, 0, 0, 0)
@@ -380,6 +429,7 @@ def uniq(who, st):
                             hits=[hit(.23, 5, 1.05, 'head', 'punch', .1), hit(.49, 7, 1.0, 'headL', 'heavy', .1), hit(.83, 12, 1.3, 'knockdown', 'kick', .5)], root=[Z, (.12, 0, 0, 0), (.24, 0, .45, 0), (.50, 0, .7, 0), (.84, 0, 1.0, 0)], cancel=1.12))
         win = P(STAND, hip=(0, .945, 0), lh=(-.09, -.03, .14), rh=(.09, -.01, .13), le=(1, -.5, .3), re=(-1, -.5, .3), lg=.6, rg=.6, hd=(0, -6, 0))           # arms folded, chin up, still scowling
         intro = P(STAND, lh=(.12, .06, .11), rh=(-.05, -.02, .17), le=(1, -.7, 0), re=(-1, -.7, 0), lg=1., rg=.9, hd=(0, 8, 0))                              # intro: hand on the bag strap, glares up from under his curls
+    C.update(basics(st))                                                         # one shared set of basic attacks for the whole cast (for now)
     C['win'] = C.get('win') or dict(keys=[(0, st), (.35, STAND), (.75, win), (1.2, add(win, hip=(0, -.012, 0), sp=(0, 2, 0))), (1.65, add(win, hip=(.01, 0, 0))), (2.1, add(win, hip=(0, -.012, 0), sp=(0, 2, 0))), (2.6, win)], hold=True)
     C['intro'] = C.get('intro') or dict(keys=[(0, STAND), (.45, STAND), (.85, intro), (1.15, add(intro, lh=(.0, .02, .02), rh=(.0, -.02, -.02))), (1.35, intro), (1.9, st)])
     C['cheer'] = dict(keys=[(0, P(win, hip=(0, .92, 0))), (.18, P(win, hip=(0, .965, 0), lfr=(6, 16), rfr=(-10, 16))), (.36, P(win, hip=(0, .92, 0))), (.58, P(win, hip=(.02, .95, 0), sp=(6, 0, 0))), (.8, P(win, hip=(0, .92, 0)))], loop=True)
@@ -514,7 +564,55 @@ def clips(who):
     # interrogation room: both fists hold the name board in front of the chest, a slow breath
     mug = P(STAND, lh=(.17, -.07, .26), rh=(-.17, -.07, .26), le=(1, -.8, -.1), re=(-1, -.8, -.1), lt=10., rt=10., lg=.9, rg=.9, hd=(0, -3, 0))
     C['mugshot'] = dict(keys=[(0, mug), (1.6, add(mug, hip=(0, -.005, 0), sp=(0, 1.5, 0), lh=(0, .006, 0), rh=(0, .006, 0))), (3.2, mug)], loop=True)
+    C.update(mocap(who, C, st))                                                      # recorded moves: ../mocap_pipeline/clips/*.json
     if who == 'Jini':                                                            # the cigarette sits between the fingers: never close that fist
         for n, c in C.items():
             if n[:3] not in ('wpn', 'wTh', 'pic'): c['keys'] = [(t, P(p, rg=min(p['rg'], .3))) for t, p in c['keys']]   # a weapon needs the fist
     return C
+
+def lead(p):
+    """which foot is in front: 'l' or 'r' (feet in root space, z = toward the opponent)"""
+    z = lambda f: f[-1]
+    return 'l' if z(p['lf']) > z(p['rf']) else 'r'
+def mirror(m):
+    """a recorded clip seen in a mirror: left and right swap, x and the turns about the vertical change sign"""
+    SW = dict(lh='rh', rh='lh', le='re', re='le', lt='rt', rt='lt', lw='rw', rw='lw', lg='rg', rg='lg', lf='rf', rf='lf', lfr='rfr', rfr='lfr', lk_='rk_', rk_='lk_')
+    def flipv(k, v):
+        if k in ('hr', 'sp', 'hd'): return [-v[0], v[1], -v[2]]                 # yaw, pitch, roll
+        if k in ('lfr', 'rfr'): return [-v[0], v[1]]
+        if isinstance(v, list) and v and isinstance(v[0], str): return [v[0], -v[1]] + list(v[2:])
+        if isinstance(v, list) and len(v) == 3: return [-v[0]] + list(v[1:])
+        return v
+    m = dict(m); m['keys'] = [[t, {SW.get(k, k): flipv(k, v) for k, v in p.items()}] for t, p in m['keys']]
+    m['root'] = [[r[0], -r[1], r[2], -r[3]] for r in m['root']]
+    m['contacts'] = [dict(c, limb={'l': 'r', 'r': 'l'}[c['limb'][0]] + c['limb'][1:]) for c in m.get('contacts', [])]
+    return m
+def mocap(who, C, st=None):
+    """clips recorded from video by mocap_pipeline/video2clip.py. Same name as an authored clip: the motion is replaced, its hit frames and cancel time stay."""
+    import glob, json, os
+    out = {}
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mocap_pipeline', 'clips', '*.json'))):
+        n = os.path.splitext(os.path.basename(f))[0]; m = json.load(open(f))
+        if m.get('who') and who not in m['who']: continue
+        tup = lambda v: tuple(v) if isinstance(v, list) else v
+        if st is not None and m.get('stance', 'auto') == 'auto' and lead(st) != lead(m['keys'][0][1]): m = mirror(m)   # southpaw recording, orthodox fighter (or the reverse)
+        c = dict(keys=[(t, {k: tup(v) for k, v in p.items()}) for t, p in m['keys']], root=[tuple(r) for r in (sorted({r[0]: r for r in m['root']}.values()))], mocap=True, loop=m.get('loop', False))
+        if st is not None and any(m.get('blend', [0, 0])): c['stance'], c['blend'] = st, list(m['blend'])   # build.bake eases the ends into this fighter's stance
+        old = C.get(n, {}); dur = m['keys'][-1][0]
+        for k, v in old.items():
+            if k not in ('keys', 'root', 'jolt'): c.setdefault(k, v)
+        if 'hits' in m: c['hits'] = m['hits']
+        elif old.get('hits') and m.get('contacts'):                              # the old blows, moved to where the recording's fists and feet land
+            H = sorted(old['hits'], key=lambda h: h['t']); K = [x['t'] for x in m['contacts']]
+            if len(K) >= len(H):
+                K = K[:len(H)]; c['hits'] = [dict(h, t=round(k, 3)) for h, k in zip(H, K)]
+                odur = max(t for t, _ in old['keys']); want = odur - H[-1]['t']; got = dur - K[-1]
+                if got < want - .02:                                             # the recording recovers faster than the game's move: slow its recovery, keep the balance
+                    f = min(want / got, 1.5); tw = lambda t: t if t <= K[-1] else K[-1] + (t - K[-1]) * f - (f - 1) * .06 * (1 - np.exp(-(t - K[-1]) / .06))   # eases into the slower rate
+                    c['keys'] = [(tw(t), p) for t, p in c['keys']]; c['root'] = [(tw(r[0]),) + tuple(r[1:]) for r in c['root']]; dur = c['keys'][-1][0]
+                if 'cancel' in old: c['cancel'] = round(min(dur, max(K[-1] + .06, old['cancel'] + K[-1] - H[-1]['t'])), 3)
+            else: print(f'  mocap {n}: {len(K)} strikes found in the recording, {len(H)} needed: kept the old hit times, give --hits', flush=True)
+        c.setdefault('hits', []); c['cancel'] = min(c.get('cancel', dur), dur)
+        if old and old.get('hits') and 'hits' not in m and max(h['t'] for h in c['hits']) > dur: print(f'  mocap {n}: the recording ({dur:.2f}s) is shorter than its last hit frame ({old["hits"][-1]["t"]}s): give --hits', flush=True)
+        out[n] = c
+    return out
