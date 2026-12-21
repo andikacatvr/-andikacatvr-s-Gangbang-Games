@@ -2,9 +2,9 @@
 glTF space: +Y up, character looks at +Z, character's left = +X. All bones have an identity rest rotation, so one clip layout fits everyone."""
 import numpy as np, glb
 A = np.array
-BONES = ['Hips', 'Spine', 'Chest', 'Neck', 'Head'] + [b + s for s in ('_L', '_R') for b in ('Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'Fingers1', 'Fingers2', 'Thumb', 'UpperLeg', 'LowerLeg', 'Foot', 'Toes')]
+BONES = ['Hips', 'Spine', 'Chest', 'Neck', 'Head'] + [b + s for s in ('_L', '_R') for b in ('Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'Fingers1', 'Fingers2', 'Fingers3', 'Thumb', 'Thumb2', 'UpperLeg', 'LowerLeg', 'Foot', 'Toes')]
 PAR = dict(Spine='Hips', Chest='Spine', Neck='Chest', Head='Neck')
-for s in ('_L', '_R'): PAR.update({'Shoulder' + s: 'Chest', 'UpperArm' + s: 'Shoulder' + s, 'LowerArm' + s: 'UpperArm' + s, 'Hand' + s: 'LowerArm' + s, 'Fingers1' + s: 'Hand' + s, 'Fingers2' + s: 'Fingers1' + s, 'Thumb' + s: 'Hand' + s, 'UpperLeg' + s: 'Hips', 'LowerLeg' + s: 'UpperLeg' + s, 'Foot' + s: 'LowerLeg' + s, 'Toes' + s: 'Foot' + s})
+for s in ('_L', '_R'): PAR.update({'Shoulder' + s: 'Chest', 'UpperArm' + s: 'Shoulder' + s, 'LowerArm' + s: 'UpperArm' + s, 'Hand' + s: 'LowerArm' + s, 'Fingers1' + s: 'Hand' + s, 'Fingers2' + s: 'Fingers1' + s, 'Fingers3' + s: 'Fingers2' + s, 'Thumb' + s: 'Hand' + s, 'Thumb2' + s: 'Thumb' + s, 'UpperLeg' + s: 'Hips', 'LowerLeg' + s: 'UpperLeg' + s, 'Foot' + s: 'LowerLeg' + s, 'Toes' + s: 'Foot' + s})
 BI = {b: i for i, b in enumerate(BONES)}
 def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def nz(v): return v / (np.linalg.norm(v) + 1e-9)
@@ -30,7 +30,8 @@ class Char:
             hp = self.part('Hands')[0]; hm = hp['P'][:, 0] * sg > 0; rod = lambda c: (lambda e: e[2] > .06 and e[1] < .03)(np.ptp(hp['P'][hp['c'] == c], 0)); ids = [c for c in np.unique(hp['c'][hm]) if not rod(c)]; self.props = getattr(self, 'props', set()) | {c for c in np.unique(hp['c'][hm]) if c not in ids}; palm = max(ids, key=lambda c: (hp['c'] == c).sum()); pp = hp['P'][hp['c'] == palm]; W = pp[pp[:, 1] > pp[:, 1].max() - .02].mean(0); fi = [c for c in ids if c != palm]
             th = max(fi, key=lambda c: hp['P'][hp['c'] == c][:, 1].max()); fv = [hp['P'][hp['c'] == c] for c in fi if c != th]; K = np.mean([f[f[:, 1] > f[:, 1].max() - .012].mean(0) for f in fv], 0); T = np.mean([f[f[:, 1] < f[:, 1].min() + .012].mean(0) for f in fv], 0); tv = hp['P'][hp['c'] == th]
             m = np.abs((sl - S) @ ax - .5 * ((W - S) @ ax)) < .035; E = sl[m].mean(0) if m.any() else (S + W) / 2; E[2] -= .006
-            J.update({'Shoulder' + s: A([sg * .035, 1.372, -.02]), 'UpperArm' + s: S, 'LowerArm' + s: E, 'Hand' + s: W, 'Fingers1' + s: K + (T - K) * .08, 'Fingers2' + s: K + (T - K) * .48, 'Thumb' + s: tv[tv[:, 1] > tv[:, 1].max() - .02].mean(0)}); self.tdir = getattr(self, 'tdir', {}); self.tdir[s] = nz(tv[tv[:, 1] < tv[:, 1].min() + .012].mean(0) - tv[tv[:, 1] > tv[:, 1].max() - .02].mean(0)); self.th = getattr(self, 'th', {}); self.th[s] = th; self.ftip = getattr(self, 'ftip', {}); self.ftip[s] = T
+            J.update({'Shoulder' + s: A([sg * .035, 1.372, -.02]), 'UpperArm' + s: S, 'LowerArm' + s: E, 'Hand' + s: W, 'Fingers1' + s: K + (T - K) * F1, 'Fingers2' + s: K + (T - K) * F2, 'Fingers3' + s: K + (T - K) * F3, 'Thumb' + s: tv[tv[:, 1] > tv[:, 1].max() - .02].mean(0)}); tb = J['Thumb' + s]; tp = tv[tv[:, 1] < tv[:, 1].min() + .012].mean(0); J['Thumb2' + s] = tb + (tp - tb) * T2; kn = np.array([f[f[:, 1] > f[:, 1].max() - .012].mean(0) for f in fv]); self.kax = getattr(self, 'kax', {}); self.kax[s] = nz(np.linalg.svd(kn - kn.mean(0))[2][0]); self.tdir = getattr(self, 'tdir', {}); self.tdir[s] = nz(tv[tv[:, 1] < tv[:, 1].min() + .012].mean(0) - tv[tv[:, 1] > tv[:, 1].max() - .02].mean(0)); self.th = getattr(self, 'th', {}); self.th[s] = th; self.ftip = getattr(self, 'ftip', {}); self.ftip[s] = T
+            # kax = the knuckle line, the real hinge of the four fingers (a guessed hinge 30 deg off made them cross into a claw)
             sh = self.part('Sneakers', 'Boots', 'Shoes')[0]['P']; sh = sh[(sh[:, 0] * sg > 0) & (sh[:, 1] < .07)]; fx = sh[sh[:, 2] < 0][:, 0].mean(); tx = sh[sh[:, 2] > .08][:, 0].mean()
             H, An = A([sg * .085, .925, -.012]), A([fx, .092, -.035]); lg = legs['P'][(legs['P'][:, 0] * sg > 0)]; mm = np.abs(lg[:, 1] - .50) < max(.05, np.abs(lg[:, 1] - .50).min() + .03); Kn = A([lg[mm][:, 0].mean(), .50, lg[mm][:, 2].mean() + .012]); d = nz(An - H); Kn = H + d * ((Kn - H) @ d) * 1.0 + .6 * ((Kn - H) - d * ((Kn - H) @ d))
             J.update({'UpperLeg' + s: H, 'LowerLeg' + s: Kn, 'Foot' + s: An, 'Toes' + s: A([tx, .022, .075])})
@@ -67,8 +68,12 @@ class Char:
                 elif n == 'Hands':
                     ax = nz(J['Fingers1' + s] - J['Hand' + s])
                     if len(P) > 40: h = ss(-.02, .012, (P - J['Hand' + s]) @ ax); w[:, BI['Hand' + s]] = h; w[:, BI['LowerArm' + s]] = 1 - h
-                    elif k == self.th[s]: t = ss(.0, .025, (P - J['Thumb' + s]) @ nz(P[P[:, 1] < lo[1] + .012].mean(0) - J['Thumb' + s])); w[:, BI['Thumb' + s]] = t; w[:, BI['Hand' + s]] = 1 - t
-                    else: ax = nz(J['Fingers2' + s] - J['Fingers1' + s]); u = (P - J['Fingers1' + s]) @ ax; L = np.linalg.norm(J['Fingers2' + s] - J['Fingers1' + s]); a, b = ss(-.008, .008, u), ss(L - .007, L + .007, u); w[:, BI['Hand' + s]] = 1 - a; w[:, BI['Fingers1' + s]] = a * (1 - b); w[:, BI['Fingers2' + s]] = a * b
+                    elif k == self.th[s]:
+                        ta = nz(J['Thumb2' + s] - J['Thumb' + s]); L2 = np.linalg.norm(J['Thumb2' + s] - J['Thumb' + s]); u = (P - J['Thumb' + s]) @ ta; t = ss(.0, .02, u); t2 = ss(L2 - .005, L2 + .005, u)
+                        w[:, BI['Hand' + s]] = 1 - t; w[:, BI['Thumb' + s]] = t * (1 - t2); w[:, BI['Thumb2' + s]] = t * t2
+                    else:
+                        k0 = P[P[:, 1] > hi[1] - .012].mean(0); t0 = P[P[:, 1] < lo[1] + .012].mean(0); ax = nz(t0 - k0); f = (P - k0) @ ax / max(np.linalg.norm(t0 - k0), .01); e = .11
+                        a, b, c = ss(F1 - e, F1 + e, f), ss(F2 - e, F2 + e, f), ss(F3 - e, F3 + e, f); w[:, BI['Hand' + s]] = 1 - a; w[:, BI['Fingers1' + s]] = a - b; w[:, BI['Fingers2' + s]] = b - c; w[:, BI['Fingers3' + s]] = c
                 elif n in ('Arms', 'Accessories') or (n in ('Jacket', 'Shirt', 'Hoodie', 'Fur') and abs(P[:, 0]).max() > .22): arm(P, w, s, sg)
                 elif n == 'Torso': spine(P, w); w[:, BI['Chest']] += w[:, BI['Neck']]; w[:, BI['Neck']] = 0
                 elif n in ('Jacket', 'Shirt', 'Hoodie', 'Fur', 'Bag'): spine(P, w)          # Bag: a shoulder bag and its strap ride on the torso
@@ -98,6 +103,10 @@ def slerpR(Ra, Rb, t):
 def frame(d, n): d = nz(d); n = nz(n - d * (n @ d)); return np.c_[d, n, np.cross(d, n)]
 def ik(a, c, l1, l2, pole):
     d = c - a; L = np.linalg.norm(d); L2 = np.clip(L, abs(l1 - l2) + .02, (l1 + l2) * .998); d = d / (L + 1e-9); p = pole - d * (pole @ d); p = nz(p) if np.linalg.norm(p) > 1e-4 else nz(np.cross(d, [1, 0, 0])); x = (l1 * l1 - l2 * l2 + L2 * L2) / (2 * L2); return a + d * x + p * np.sqrt(max(l1 * l1 - x * x, 0)), a + d * L2, np.cross(d, p)
+# fingers: one chain for the four fingers, three joints like a real hand (Def Jam rigs give every finger three), the thumb two.
+# joint positions as fractions of knuckle -> tip; CURL = (open, + fist) degrees per joint for the grip 0..1 (lg / rg)
+F1, F2, F3, T2 = .03, .43, .72, .5
+CURL = ((4, 86), (6, 96), (4, 64)); TH2 = 25
 CO = A([0, 1.36, 0])                                                             # origin of the "chest space" used for hands
 def body(ch, p):
     """pelvis, spine, chest transforms"""
@@ -126,7 +135,8 @@ def solve(ch, p):
         Rcl = Rq @ Rc; S = C + Rcl @ (J['UpperArm' + s] - J['Shoulder' + s]); pole = Rc @ nz(A(p[ek], float)); El, Wr, n = ik(S, tgt, l1, l2, pole)
         bS, bE, bW = J['UpperArm' + s], J['LowerArm' + s], J['Hand' + s]; nb = np.cross(nz(bW - bS), A([0, 0, -1.])); R['Shoulder' + s] = Rcl; R['UpperArm' + s] = frame(El - S, n) @ frame(bE - bS, nb).T; Rf = frame(Wr - El, n) @ frame(bW - bE, nb).T; fa = nz(Wr - El); tw = np.radians(p[tk]) * sg
         R['LowerArm' + s] = axis(fa, tw * .5) @ Rf; Rw = axis(fa, tw) @ Rf; fd = nz(J['Fingers1' + s] - bW); pd = nz(A([-sg, 0, 0]) - fd * (A([-sg, 0, 0]) @ fd)); fx = np.cross(fd, pd); Rw = Rw @ axis(fx, np.radians(p[wk])); R['Hand' + s] = Rw; g = p[gk]
-        R['Fingers1' + s] = Rw @ axis(fx, np.radians(10 + 84 * g)); R['Fingers2' + s] = R['Fingers1' + s] @ axis(fx, np.radians(12 + 106 * g)); td = ch.tdir[s]; sd = nz(td - fd * (td @ fd) - pd * (td @ pd)); tt = nz(.62 * fd + .62 * pd - .30 * sd); ca = np.cross(td, tt); R['Thumb' + s] = Rw @ axis(ca, np.arccos(np.clip(td @ tt, -1, 1)) * g)
+        c1, c2, c3 = CURL; fx = ch.kax[s] * np.sign(ch.kax[s] @ fx); R['Fingers1' + s] = Rw @ axis(fx, np.radians(c1[0] + c1[1] * g)); R['Fingers2' + s] = R['Fingers1' + s] @ axis(fx, np.radians(c2[0] + c2[1] * g)); R['Fingers3' + s] = R['Fingers2' + s] @ axis(fx, np.radians(c3[0] + c3[1] * g))
+        td = ch.tdir[s]; sd = nz(td - fd * (td @ fd) - pd * (td @ pd)); tt = nz(.85 * fd + .30 * pd - .45 * sd); ca = np.cross(td, tt); Rt = axis(ca, np.arccos(np.clip(td @ tt, -1, 1)) * g); R['Thumb' + s] = Rw @ Rt; R['Thumb2' + s] = Rw @ axis(np.cross(tt, -sd), np.radians(TH2 * g)) @ Rt
     for s, sg, kk in (('_L', 1, 'lk_'), ('_R', -1, 'rk_')):
         ank, Rf, pit = feet[s]; h = H + Rh @ (J['UpperLeg' + s] - J['Hips']); pole = nz(Rh @ A([sg * .22, 0, 1.]) + .5 * E(p['lfr' if sg > 0 else 'rfr'][0], 0, 0)[:, 2] * max(0, Rh[1, 1]) + A(p[kk], float) * 3); bh, bk, ba = J['UpperLeg' + s], J['LowerLeg' + s], J['Foot' + s]; Kn, An, n = ik(h, ank, L('UpperLeg' + s, 'LowerLeg' + s), L('LowerLeg' + s, 'Foot' + s), pole); nb = np.cross(nz(ba - bh), A([0, 0, 1.]))
         R['UpperLeg' + s] = frame(Kn - h, n) @ frame(bk - bh, nb).T; R['LowerLeg' + s] = frame(An - Kn, n) @ frame(ba - bk, nb).T; R['Foot' + s] = Rf; R['Toes' + s] = Rf @ E(0, -max(pit, 0) * .85, 0)

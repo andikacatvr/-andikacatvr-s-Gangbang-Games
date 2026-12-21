@@ -36,9 +36,9 @@ function playBuf(buf, pool, vol, rate = 1) {
 function decodeEl(id, onLoad) {
   const e = document.getElementById(id); if (!e || !ac) return;
   try {
-    const s = atob(e.textContent.trim()), b = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-    ac.decodeAudioData(b.buffer).then(onLoad, err => console.warn(id + ' failed to decode', err));
+    // async + deferred: no multi-MB atob loop blocking the click that triggered it
+    const txt = e.textContent.trim();
+    setTimeout(() => fetch('data:application/octet-stream;base64,' + txt).then(r => r.arrayBuffer()).then(ab => ac.decodeAudioData(ab)).then(onLoad, err => console.warn(id + ' failed to decode', err)), 300);
   } catch (err) { console.warn(id + ' error', err); }
 }
 function loadPunchSfx() {
@@ -102,7 +102,7 @@ let tc, tg, tf, tsrc, tbuf, tv = 0;
 function tUnlock() {
   if (tc) { if (tc.state === 'suspended') tc.resume().catch(() => {}); return; }
   const e = document.getElementById('titleMusic'); if (!e) return; tc = new (window.AudioContext || window.webkitAudioContext)(); tg = tc.createGain(); tg.gain.value = on ? 1 : 0; tf = tc.createGain(); tf.gain.value = 0; tf.connect(tg); tg.connect(tc.destination);
-  const s = atob(e.textContent.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); tc.decodeAudioData(b.buffer).then(d => { tbuf = d; }, err => console.warn('title song failed to decode', err));
+  const txt = e.textContent.trim(), ctx = tc; setTimeout(() => fetch('data:application/octet-stream;base64,' + txt).then(r => r.arrayBuffer()).then(ab => ctx.decodeAudioData(ab)).then(d => { tbuf = d; }, err => console.warn('title song failed to decode', err)), 50);
 }
 for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, tUnlock, true);
 export function title(want, dt) {

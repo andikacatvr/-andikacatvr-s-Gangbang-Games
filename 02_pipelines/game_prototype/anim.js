@@ -1,6 +1,6 @@
 // Small animation engine: clips are baked at 30 fps, poses are blended by hand so every transition starts from what is on screen.
 import * as T from 'three';
-export const BONES = ['Hips', 'Spine', 'Chest', 'Neck', 'Head', ...['_L', '_R'].flatMap(s => ['Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'Fingers1', 'Fingers2', 'Thumb', 'UpperLeg', 'LowerLeg', 'Foot', 'Toes'].map(b => b + s))];
+export const BONES = ['Hips', 'Spine', 'Chest', 'Neck', 'Head', ...['_L', '_R'].flatMap(s => ['Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'Fingers1', 'Fingers2', 'Fingers3', 'Thumb', 'Thumb2', 'UpperLeg', 'LowerLeg', 'Foot', 'Toes'].map(b => b + s))];
 const N = BONES.length, SZ = N * 4 + 3;
 export function readClips(gltf, meta) {
   const C = {};
